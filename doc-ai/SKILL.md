@@ -143,28 +143,42 @@ with open("bundle.pdf", "rb") as f:
         request={"config": {"scope": "page", "categories": cats}},
     )
 
-# Split — methods: "semantic" (default), "fixed_pages", "page_ranges", "triggers"
+# Split — the model always finds the boundaries; there is no `method`.
+# Add `categories` to label each document; a category's `identifier_key` makes the API
+# read that value off the child document and return it as the segment's `identifier`.
+split_cats = [
+    {"type": "Invoice", "description": "A supplier invoice.", "identifier_key": "invoice number"},
+    {"type": "Bank statement", "description": "A monthly account statement."},
+]
 with open("bundle.pdf", "rb") as f:
     job = client.doc_ai.split(
         file=[("bundle.pdf", f, "application/pdf")],
-        request={"config": {"method": "semantic", "classify_segments": True, "categories": cats}},
+        request={"config": {"classify_segments": True, "categories": split_cats}},
     )
 
 # ... poll get_status() as above, then:
 r = client.doc_ai.get_results(job_id=job.job_id)          # include="details" adds pages/evidence
 for seg in r.result.segments:                              # Split
-    print(seg.pages, seg.type, seg.review_required)
+    print(seg.pages, seg.type, seg.identifier, seg.review_required)
 # Classify: r.result.type (scope "document") or r.result.decisions[i].type / .input_page (scope "page")
 ```
 
 ```typescript
 const job = await client.docAi.split({
   file: [fs.createReadStream("bundle.pdf")],
-  request: { config: { method: "fixed_pages", pages_per_segment: 2, classify_segments: false } },
+  request: {
+    config: {
+      classify_segments: true,
+      categories: [
+        { type: "Invoice", description: "A supplier invoice.", identifier_key: "invoice number" },
+        { type: "Bank statement", description: "A monthly account statement." },
+      ],
+    },
+  },
 });
 // ... poll getStatus(job.job_id), then:
 const r: any = await client.docAi.getResults(job.job_id, { include: "details" });
-console.log(r.result.segments.map((s: any) => [s.pages, s.type]));
+console.log(r.result.segments.map((s: any) => [s.pages, s.type, s.identifier]));
 ```
 
 ## Gotchas
@@ -181,6 +195,7 @@ console.log(r.result.segments.map((s: any) => [s.pages, s.type]));
 | **Classify/Split need `request`, and `config` is required** | `classify(file=...)` without `request={"config": {...}}` fails with `400 missing property 'config'`. To let the API suggest a document type, send `request={"config": {}}`. In JS, `request` is a property of the options object next to `file`. |
 | **Don't use `execution: "auto"` via the SDK** | The API answers with `200` and the finished results body, but the SDK types the response as the `201` accepted object. Python raises `ValidationError` (the job was still created — you lose its `job_id`); JS returns the results at runtime but typed as if `status_url`/`results_url` exist. Submit normally and poll. |
 | **Split: set `classify_segments` deliberately** | It defaults to `true` and then requires `categories` — omitting them returns `400 at '/config': missing property 'categories'`. Pass `"classify_segments": False` when you are not supplying categories. Segments come back with `type: None` and `classification_status: "not_requested"` in that case. |
+| **`identifier` comes from the category's `identifier_key`** | Set `identifier_key` (plain words, e.g. `"invoice number"`) on a category and the API reads that value from each matched child document, returning it as the segment's `identifier` (e.g. `"INV-2041"`). It is `null` when the category sets no `identifier_key`. |
 | **Split `triggers`: `match` takes `equals` / `prefix` / `regex`** | Not `text`: `{"type": "text", "match": {"text": "INVOICE"}}` returns `400 additional properties 'text' not allowed`. Use `{"type": "text", "match": {"prefix": "INVOICE"}}`. Each marker page starts a new document. |
 | **Classify a bundle → `type` is null** | A file containing several documents returns `classification_status: "mixed"`, `type: null`, and `MULTIPLE_DOCUMENTS_DETECTED` in `review_reasons` — not a wrong label. Split first, or use `scope: "page"`. |
 | **`completed` ≠ trustworthy** | For Classify and Split, check `review_required` (and each segment's `review_required`) before acting on a label. `confidence` can be `null`. |
