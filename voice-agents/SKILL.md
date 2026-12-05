@@ -8,7 +8,7 @@ description: >-
 license: Apache-2.0
 metadata:
   author: sarvam-ai
-  version: "3.4"
+  version: "3.5"
 ---
 
 # Voice Agents — Sarvam AI
@@ -33,11 +33,11 @@ class VoiceAgent(Agent):
     def __init__(self) -> None:
         super().__init__(
             instructions="You are a helpful voice assistant. Be friendly, concise, and conversational.",
-            stt=sarvam.STT(
-                language="unknown",   # auto-detect; or "hi-IN", "ta-IN", etc.
-                model="saaras:v3",
-                mode="transcribe",
-                flush_signal=True     # emits speech start/end events for turn-taking
+            stt=sarvam.STTRealtime(
+                language="hi-IN",     # caller's main language; "auto" to detect it
+                model="saaras:v4",
+                mode="codemix",       # keeps English words, IDs in Latin script
+                stream_type="fast",   # lowest-latency server flush profile
             ),
             llm=sarvam.LLM(model="sarvam-105b"),
             tts=sarvam.TTS(
@@ -53,8 +53,13 @@ class VoiceAgent(Agent):
 async def entrypoint(ctx: JobContext):
     # Do NOT pass vad= — VAD is handled internally by the Sarvam plugin
     session = AgentSession(
-        turn_detection="stt",       # let Sarvam STT handle turn detection
-        min_endpointing_delay=0.07  # ~70ms matches Sarvam STT processing latency
+        vad=None,                   # Sarvam handles VAD internally
+        turn_handling={
+            "turn_detection": "stt",
+            # LiveKit also waits for Sarvam's final transcript, which lands about
+            # 0.2-0.25s after end of speech, so a lower value saves almost nothing.
+            "endpointing": {"min_delay": 0.2},
+        },
     )
     await session.start(agent=VoiceAgent(), room=ctx.room)
 
@@ -62,7 +67,7 @@ if __name__ == "__main__":
     cli.run_app(WorkerOptions(entrypoint_fnc=entrypoint))
 ```
 
-Run with `python agent.py dev`, test with `python agent.py console`.
+Run with `lk agent dev agent.py`, test with `lk agent console agent.py` (LiveKit CLI 2.16.4+, `livekit-agents` 1.9.0+). On older CLIs, `python agent.py dev` still works.
 
 ## Pipecat Quick Start
 
@@ -81,9 +86,9 @@ from pipecat.services.sarvam.llm import SarvamLLMService
 
 stt = SarvamSTTService(
     api_key=os.getenv("SARVAM_API_KEY"),
-    language="unknown",   # auto-detect; or "hi-IN", "ta-IN", etc.
-    model="saaras:v3",
-    mode="transcribe"     # or "translate" for speech-to-English
+    language="hi-IN",     # caller's main language; "auto" to detect it
+    model="saaras:v4",
+    mode="codemix"        # "transcribe", "translate", "verbatim", "translit"
 )
 tts = SarvamTTSService(
     api_key=os.getenv("SARVAM_API_KEY"),
@@ -130,14 +135,14 @@ const client = new SarvamAIClient({ apiSubscriptionKey: "YOUR_SARVAM_API_KEY" })
 
 | Gotcha | Detail |
 |--------|--------|
-| **LiveKit: no `vad=`** | Do NOT pass `vad=` to `AgentSession` — VAD is handled internally by the Sarvam plugin. Set `turn_detection="stt"` and `min_endpointing_delay=0.07` instead. |
-| **LiveKit: `flush_signal=True`** | Required on `sarvam.STT` for speech start/end events and proper turn-taking. |
+| **LiveKit: no `vad=`** | Do NOT pass a VAD plugin (e.g. `vad=silero.VAD.load()`) to `AgentSession` — VAD is handled internally by the Sarvam plugin, so `vad=None` is the only value that makes sense. Set `turn_handling={"turn_detection": "stt", "endpointing": {"min_delay": 0.2}}` instead. `min_endpointing_delay` is the deprecated keyword. |
+| **LiveKit: `flush_signal=True`** | Required on `sarvam.STT` (the non-realtime plugin) for speech start/end events and proper turn-taking. `sarvam.STTRealtime` needs nothing extra: its server VAD emits the turn boundaries, and it has no `flush_signal` argument. |
 | **TTS voice params differ by plugin** | LiveKit (`livekit-plugins-sarvam` through 1.5.2): `target_language_code` + `speaker`. `language_code=` on `sarvam.TTS()` is rejected. Pipecat (1.0): `settings=SarvamTTSService.Settings(voice=..., language=..., model=...)` — `voice`, not `speaker`, and not bare constructor kwargs. |
 | **v4 speakers are persona IDs** | `model="bulbul:v4-flash"` needs `voice_language_style` (`simran_en_customer`, `aparna_hi_customer`). Short names (`shubh`, `anand`, `priya`) 400. LiveKit defaults a missing speaker to `anushka` when the model is not v3 — always pass `speaker`. Hindi: `aparna_hi_customer`. Tamil: `gokul_ta_narration`. No v4 personas for `ml-IN` / `od-IN` — use `bulbul:v3` there. |
 | **Pipecat class names** | `SarvamSTTService`/`SarvamTTSService`/`SarvamLLMService` from `pipecat.services.sarvam.stt/.tts/.llm` — NOT `SarvamSTT`. LLM model goes in `SarvamLLMService.Settings(model=...)`, system prompt in `LLMContext` messages. |
 | **`sarvam-30b` is deprecated — and now hard-errors at the API** | Verified live: calling `sarvam-30b` via the chat API now returns `400`: `"Model 'sarvam-30b' has been deprecated. Please use one of the available models instead: sarvam-105b, sarvam-105b-conversations."` A Pipecat pipeline built on `sarvam-30b` will still *construct* fine (see below) but every LLM turn will start failing at runtime — this isn't a future risk, it's already broken if you're on it. |
 | **`sarvam-105b-conversations` may not be in your installed Pipecat's allowlist yet** | Sarvam ships `sarvam-105b-conversations` — a 32K-context variant post-trained specifically for real-time dialogue/voice agents, i.e. the slot `sarvam-30b` used to fill. Verified live against `pipecat-ai==0.0.108`: `SarvamLLMService._SUPPORTED_MODELS` is `frozenset({"sarvam-105b", "sarvam-105b-32k", "sarvam-30b", "sarvam-30b-16k"})` — it does **not** include `sarvam-105b-conversations` yet, and constructing `SarvamLLMService(settings=SarvamLLMService.Settings(model="sarvam-105b-conversations"))` raises `ValueError: Unsupported Sarvam LLM model 'sarvam-105b-conversations'. Allowed values: sarvam-105b, sarvam-105b-32k, sarvam-30b, sarvam-30b-16k.` immediately. Also note the same allowlist still happily accepts `sarvam-30b`/`sarvam-30b-16k` at construction time even though those are now dead at the API level (see row above) — construction succeeding is not a signal the model works. Check your installed `pipecat-ai` version's allowlist before switching to `sarvam-105b-conversations`; use plain `sarvam-105b` if it's not there yet. |
-| **`max_tokens` budget** | Sarvam models reason internally. Don't set low `max_tokens` or `content` will be `None`. Omit, set 500+, or disable with `reasoning_effort=None`. |
+| **`max_tokens` budget** | Sarvam models reason internally. Don't set low `max_tokens` or `content` will be `None`. Omit, set 500+, or disable with `reasoning_effort="none"` (the string; `None`/`null` is the old spelling the docs no longer use). |
 | **TTS pitch/loudness** | On `bulbul:v4-flash`, `pitch` is −0.5–0.5 and `loudness` is 0.1–2.5. Bulbul v3 now accepts them too (live-verified 2026-10-06); `pace` is 0.5–2.0. Out-of-range values return 400. |
 | **STT WebSocket codecs** | Only `wav`/`pcm` — no MP3/AAC/OGG for streaming. |
 | **HTTP Stream for TTS** | `convert_stream` returns binary audio directly (no base64), better for pipelines. |
