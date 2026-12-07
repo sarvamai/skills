@@ -10,7 +10,7 @@ description: >-
 license: Apache-2.0
 metadata:
   author: sarvam-ai
-  version: "1.0"
+  version: "1.1"
 ---
 
 # Responses API — Sarvam AI
@@ -73,6 +73,17 @@ console.log(response.output);
 | **Logprobs require `include`** | Send `top_logprobs` together with `include=["message.output_text.logprobs"]` (otherwise logprobs come back empty). Rejected (`400`) on `glm5.3`, `gemma4`, and `kimi-k3.1-pro`. |
 | **Unsupported open-weight fields** | Sending `n` (even `n=1`), `stop`, `logprobs`, or `repetition_penalty` returns `400` on open-weight models. `top_k` returns `400` on `glm5.3`, `kimi-k3.1-pro`, `qwen38-27b`, and `deepseekv4.1-flash-1017` (`-interactive` accepts it). |
 | **Streaming has no `[DONE]`** | With `stream=True`, streams end on `response.completed`, `response.incomplete`, or `response.failed` (no `[DONE]` sentinel; usage is on the terminal event). |
+
+## Scenarios & What to Build Next
+
+Once the user's first response succeeds (verify `max_output_tokens` is set and `output` contains the expected `message` item), briefly suggest 1–2 next steps:
+
+| Scenario | Recommended pattern & next build |
+|---|---|
+| **Agentic tool loop** | Add flat `tools` definitions (`{type: "function", name, parameters}`) and replay tool outputs in `input` |
+| **Structured JSON extraction** | Pass `text={"format": {"type": "json_schema", ...}}` (remember `qwen38-27b` needs `reasoning.effort="none"`) |
+| **Streaming UI** | Set `stream=True` and handle `response.completed` / `response.incomplete` / `response.failed` events |
+| **Simple classification / gating** | Replace text generation with calibrated probabilities via [prism](../prism/SKILL.md) (`sarvam-prism` / `clef`) |
 
 ## Full Docs
 

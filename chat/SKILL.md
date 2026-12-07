@@ -9,7 +9,7 @@ description: >-
 license: Apache-2.0
 metadata:
   author: sarvam-ai
-  version: "3.6"
+  version: "3.7"
 ---
 
 # Chat Completions — Sarvam AI
@@ -98,6 +98,18 @@ response = client.chat.completions.create(model="sarvam-105b-conversations", mes
 | **`sarvam-30b` now hard-errors, not just "deprecated"** | Verified live: calling it returns `400 invalid_request_error` — `"Model 'sarvam-30b' has been deprecated. Please use one of the available models instead: sarvam-105b, sarvam-105b-conversations."` It's not a soft warning; existing code on `sarvam-30b` is already broken. Migrate to `sarvam-105b` or `sarvam-105b-conversations`. |
 | **`n > 1` rejected** | `n` must be `1` (or omitted) on both `/v1` and `/v2`; `n > 1` returns `400 invalid_request_error`. |
 | **Open-weight models (`/v2`)** | Use `client.chat.completions_v2(...)` (Python), `client.chat.completionsV2(...)` (JS, requires a current `sarvamai` package), or the OpenAI SDK with `base_url="https://api.sarvam.ai/v2"`. Provisioned Throughput models (`deepseekv4-pro`, `kimi-k3.1-pro`) require org enablement (`400` / `404` without access). |
+
+## Scenarios & What to Build Next
+
+Once the user's first completion works (verify `content` is non-empty, not consumed by `reasoning_content`), briefly offer 1–2 relevant next steps based on their scenario:
+
+| Scenario | Recommended pattern & next build |
+|---|---|
+| **Indic chatbot / voice agent** | Switch to `sarvam-105b-conversations` (32K, low latency) and pair with [voice-agents](../voice-agents/SKILL.md) (LiveKit/Pipecat) |
+| **Coding, long-context, or multimodal** | Use `/v2/chat/completions` with `glm5.3` (1M coding), `gemma4` (256K + images), or `deepseekv4.1-flash-1017` (1M cost-efficient) |
+| **Routing, triage, or moderation** | Don't parse LLM text — offload yes/no, choice, and score gates to [prism](../prism/SKILL.md) (`sarvam-prism` or multimodal `clef`) |
+| **RAG over Indic docs** | Chain [doc-ai](../doc-ai/SKILL.md) (`parse`) → [embeddings](../embeddings/SKILL.md) (`embeddinggemma-2`) → `sarvam-105b` |
+| **Stateless Responses API** | If migrating from OpenAI Responses, use [responses](../responses/SKILL.md) (`POST /v2/responses`) |
 
 ## Full Docs
 

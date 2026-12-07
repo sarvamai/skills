@@ -10,7 +10,7 @@ description: >-
 license: Apache-2.0
 metadata:
   author: sarvam-ai
-  version: "1.2"
+  version: "1.3"
 ---
 
 # Dubbing — Sarvam AI
@@ -138,6 +138,17 @@ console.log(exports.filter((e) => e.status === "completed"));
 | **Media validated at `start`, not at upload** | Storage accepts whatever bytes you send; an unsupported/corrupt file only surfaces as a `failed` job (check `error_message`) after `start`, not as an upload-time error. |
 | **Signed URLs expire** | `upload_url` and `download_url` are short-lived (~24h for downloads). Re-poll `export-status` for a fresh download link rather than caching the URL. |
 | **File limits** | Max size/duration depend on plan: 2GB/1hr (Starter), 3GB/1hr (Pro), 4GB/4hr (Business). |
+
+## Scenarios & What to Build Next
+
+Once the user downloads their first dubbed export (verify `export_status` entries have `status == "completed"`), briefly suggest 1–2 next steps:
+
+| Scenario | Recommended pattern & next build |
+|---|---|
+| **Multi-language video localization** | Pass all target languages (up to 12) and formats (`["video", "srt", "vtt"]`) in a single job — no need for one job per language |
+| **Fine-tune tone & speed** | Set `register` (`formal`, `modern-colloquial`, `common-indic`, `academic`) and `pace_preset` (`slow`, `moderate`, `normal`, `fast`) |
+| **Consistent brand narrator (no cloning)** | Set `voice_cloning=False` with a preset `voice_id`, or build custom voice clips with [voice-cloning](../voice-cloning/SKILL.md) |
+| **Short-clip quick dub in chat** | For a quick <30 s audio clip via MCP, use `sarvam_tools_dub` (or `sarvam_tools_dubbing_submit` for full video) |
 
 ## Full Docs
 

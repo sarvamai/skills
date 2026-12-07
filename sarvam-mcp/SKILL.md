@@ -14,7 +14,7 @@ license: Apache-2.0
 compatibility: Requires sarvam-mcp connected (or installable via uvx/pip) and network access to api.sarvam.ai.
 metadata:
   author: sarvam-ai
-  version: "2.5"
+  version: "2.6"
 ---
 
 # Sarvam MCP
@@ -31,7 +31,7 @@ Copy and track:
 - [ ] 3. Prefer a composite if the task spans STT/translate/TTS/LLM
 - [ ] 4. Call the tool (absolute paths; BCP-47 codes)
 - [ ] 5. On auth error → sarvam_tools_set_api_key; on param error → fix and retry
-- [ ] 6. Return the result path/text; mention observability only if debugging
+- [ ] 6. Return the result path/text (observability only if debugging) + suggest 1–2 concrete next steps from the scenario table below
 ```
 
 ### 1. Namespace (mandatory)
@@ -164,6 +164,19 @@ User: "Show a Python TTS example."
 | Relative audio paths | Prefer absolute paths; or `audio_base64`/`audio_url` + `filename` |
 | Assume output cwd | Files go under `SARVAM_MCP_BASE_PATH` (default `~/Desktop`) unless tool returns another path |
 | Stale tool names without `_tools`/`_code` | Match the connected server's tool list |
+
+## After a Live Test — Suggest What to Build Next
+
+When a user tests a tool for the first time or asks *"what can I build with Sarvam?"*, return their result cleanly and offer **1–2 concrete follow-ups** tailored to what they just ran (don't overwhelm with a giant list):
+
+| They just tested… | High-value next steps to suggest |
+|---|---|
+| `stt_transcribe` | Transcribe long calls with speaker diarization (`stt_batch_submit`), clean filler words into ready-to-send text/JSON (`dictate_clip`), summarize/Q&A recordings (`recall`), or turn it into SDK code (`sarvam_code_snippet('stt')`) |
+| `tts_speak` | Fix brand/domain word pronunciation (`pronunciation_create`), clone a custom voice (`cloned_voice_create`), build a full voice reply loop (`voice`), or wire into LiveKit/Pipecat (`sarvam_code_integration('livekit')`) |
+| `translate` | Localize a whole JSON/i18n string file (`localize`), translate a full PDF/Word/PPTX preserving layout (`document_translate`), or switch to `sarvam-translate:v1` for all 23 languages |
+| `vision_parse` | Extract typed JSON/CSV fields (`vision_extract`), split & classify multi-document PDF bundles (`vision_split` → `vision_classify`), or embed parsed chunks for RAG (`embed`) |
+| `llm_complete` / `chat_v2_complete` | Replace brittle yes/no/label prompts with calibrated probabilities (`prism_decide`), compare open-weight models (`list_models`), or export production SDK code (`sarvam_code_snippet('chat_v2')`) |
+| `prism_decide` / `embed` | Add image-aware decisions with serverless `clef`, pair `embed` + `vision_parse` for an Indic RAG pipeline, or check per-plan pricing (`sarvam_code_pricing`) |
 
 ## When MCP is missing
 

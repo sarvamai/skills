@@ -10,7 +10,7 @@ description: >-
 license: Apache-2.0
 metadata:
   author: sarvam-ai
-  version: "1.0"
+  version: "1.1"
 ---
 
 # Text Embeddings — EmbeddingGemma 2
@@ -99,6 +99,17 @@ The API does **not** add prefixes automatically. Prepend one to every string:
 | **Token limit is pre-estimated high** | Checked before tokenization at ~1.25 tokens/English word; a ~7,000-word string can fail with `400` ("Estimated tokens exceed 8192"). Keep chunks under ~6,500 words. |
 | **Empty list & text-only** | `input=[]` returns `400`. Image embeddings are not supported. |
 | **Auth errors are `403`** | Invalid/missing key returns `403 invalid_api_key_error` (not `401`). |
+
+## Scenarios & What to Build Next
+
+Once the user verifies their first embeddings call (check `len(vec) == 768` and query/doc cosine similarity > 0), briefly suggest 1–2 next steps:
+
+| Scenario | Recommended pattern & next build |
+|---|---|
+| **Indic PDF / scan RAG pipeline** | Parse PDFs/scans with [doc-ai](../doc-ai/SKILL.md), chunk under ~6,500 words, embed with `title: ... \| text: ` prefix, and answer with [chat](../chat/SKILL.md) (`sarvam-105b`) |
+| **Lower vector storage cost** | Truncate vectors client-side to 512 / 256 / 128 dims and re-normalize to unit length |
+| **Semantic clustering / dedup** | Switch prefix to `task: clustering \| query: ` or `task: sentence similarity \| query: ` |
+| **Hybrid search + reranking/gating** | Gate retrieved chunks for relevance with [prism](../prism/SKILL.md) (`noul` yes/no probability) before calling the LLM |
 
 ## Full Docs
 
