@@ -9,7 +9,7 @@ description: >-
 license: Apache-2.0
 metadata:
   author: sarvam-ai
-  version: "4.2"
+  version: "4.3"
 ---
 
 # Text-to-Speech — Bulbul
@@ -164,6 +164,17 @@ asyncio.run(tts_stream())
 | **Use native script** | Romanized Indic input ("Aapka order confirm ho gaya hai") degrades quality. Write Indic words in native script; keep English loanwords in Latin (`"आपका order confirm हो गया है"`). With `enable_preprocessing=true`, do not hand-expand numbers, dates, or currency. |
 | **`ml-IN` / `od-IN` have no dedicated v4 personas** | Both codes are accepted on `bulbul:v4-flash`: any persona speaks them when `language_code` is set, or use `bulbul:v3` with a v3 short name. |
 | **Pronunciation dictionary** | Pass `dict_id` on v4-flash the same way as v3 (10 dicts/user, 100 words/dict). Create via Python `client.pronunciation_dictionary.create(file=f)`. JS SDK upload is broken (missing multipart `Content-Type`) — use raw `fetch` + `FormData` with an explicit `Blob` type. The pronunciation-page limits row that says “v3 only” is stale; the examples on that page send `dict_id` with `bulbul:v4-flash`. |
+
+## Scenarios & What to Build Next
+
+Once the user plays their first generated audio file, briefly suggest 1–2 next steps based on their scenario:
+
+| Scenario | Recommended pattern & next build |
+|---|---|
+| **Fix brand / acronym pronunciation** | Create a Pronunciation Dictionary (`client.pronunciation_dictionary.create`) and pass `dict_id` on every TTS call |
+| **Low-latency playback / LLM streaming** | Switch from `convert` to HTTP streaming (`convert_stream`, 3,500 chars) or WebSocket (`text_to_speech_streaming`) |
+| **Custom brand or creator voice** | Clone a 10–15 s reference voice with [voice-cloning](../voice-cloning/SKILL.md) (`POST /voices/create` → `/voices/clone`) |
+| **Interactive phone / voice agent** | Pair `bulbul:v4-flash` with `saaras:v4` + `sarvam-105b-conversations` in [voice-agents](../voice-agents/SKILL.md) |
 
 ## Full Docs
 

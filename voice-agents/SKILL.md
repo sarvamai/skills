@@ -8,7 +8,7 @@ description: >-
 license: Apache-2.0
 metadata:
   author: sarvam-ai
-  version: "3.5"
+  version: "3.6"
 ---
 
 # Voice Agents — Sarvam AI
@@ -142,6 +142,17 @@ const client = new SarvamAIClient({ apiSubscriptionKey: "YOUR_SARVAM_API_KEY" })
 | **STT WebSocket codecs** | Only `wav`/`pcm` — no MP3/AAC/OGG for streaming. |
 | **HTTP Stream for TTS** | `convert_stream` returns binary audio directly (no base64), better for pipelines. |
 | **Telephony** | For phone agents (e.g. Exotel), set `audio_in_sample_rate=8000` and `audio_out_sample_rate=8000` to match telephony audio. |
+
+## Scenarios & What to Build Next
+
+Once the user's local console/dev agent completes its first turn, briefly suggest 1–2 next steps:
+
+| Scenario | Recommended pattern & next build |
+|---|---|
+| **Phone / IVR deployment (Exotel, Twilio, Vobiz)** | Set 8,000 Hz audio sample rates and check Sarvam's telephony integration guides (or `sarvam_code_integration('exotel')`) |
+| **Faster turn latency** | Use `sarvam-105b-conversations` (or `sarvam-105b` with `reasoning_effort="none"`) + `bulbul:v4-flash` + `stream_type="fast"` |
+| **Intent routing / call-end detection** | Add a fast [prism](../prism/SKILL.md) `noul`/`choice` classifier alongside the agent loop |
+| **No-code campaigns, phone numbers & analytics** | Consider Sarvam's managed Voice Agents platform (`https://docs.sarvam.ai/voice-agents/overview`) + its hosted MCP (`https://mcp.sarvam.ai/voice-agents`) |
 
 ## Full Docs
 

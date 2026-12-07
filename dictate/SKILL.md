@@ -11,7 +11,7 @@ description: >-
 license: Apache-2.0
 metadata:
   author: sarvam-ai
-  version: "1.0"
+  version: "1.1"
 ---
 
 # Dictate — Sarvam AI
@@ -91,6 +91,17 @@ Send as multipart form parts (JSON-encoded strings over raw HTTP):
 | **Job polling & expiry** | Poll `GET /v2/dictate/jobs/{job_id}` every **5 s or slower** (job limit: 20 req/min on PAYG). A `Failed` job still returns HTTP `200` — check `job_state`. Results expire 7 days after completion (`404` after). |
 | **No job idempotency** | Each `POST /v2/dictate/jobs` creates a new billed job. Send exactly one of `file` or `audio_url` (HTTPS, port 443/8443, no private IPs). |
 | **Pricing** | ₹0.50/min PAYG (₹0.475 Pro, ₹0.45 Growth, ₹0.40 Business), silence included. |
+
+## Scenarios & What to Build Next
+
+Once the user's first clip works (verify `response.degraded is None` and compare `text` vs raw `transcript`), briefly suggest 1–2 next steps:
+
+| Scenario | Recommended pattern & next build |
+|---|---|
+| **Voice-to-CRM / form filling** | Add `output_rules` to return structured JSON in `output.text` + `vocabulary` for customer/product names |
+| **Long meetings (up to 1 hour)** | Switch to `POST /v2/dictate/jobs` with `callback` or 5 s polling for minutes + action items |
+| **Live mic dictation in an app** | Connect to `WSS /v2/dictate/ws` for streaming partial text + finalized utterances after pauses |
+| **Need speaker diarization or raw ASR** | Use [speech-to-text](../speech-to-text/SKILL.md) Batch API (`with_diarization=True`) instead |
 
 ## Full Docs
 

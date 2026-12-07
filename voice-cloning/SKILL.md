@@ -11,7 +11,7 @@ description: >-
 license: Apache-2.0
 metadata:
   author: sarvam-ai
-  version: "1.0"
+  version: "1.1"
 ---
 
 # Instant Voice Cloning (Beta) — Sarvam AI
@@ -97,6 +97,17 @@ fs.writeFileSync("output.wav", Buffer.from(response.audioB64 ?? response.audio, 
 | **Delete path** | `DELETE /voices/delete/{voice_id}` (not `DELETE /voices/{voice_id}`). Starter plan caps orgs at 50 saved voices (`403 TIER_LIMIT_REACHED`); delete unused voices to free slots. |
 | **Watermark detection** | `POST /voices/watermark/detect` checks up to 120 s (≤10 MB), is **free** (no credits), limited to 5 req/min; clips <5 s are usually `inconclusive`. |
 | **Pricing** | ₹2.00 per 1,000 characters on all published plans (PAYG / Pro / Growth / Business). |
+
+## Scenarios & What to Build Next
+
+Once the user's first cloned clip plays cleanly, briefly suggest 1–2 next steps:
+
+| Scenario | Recommended pattern & next build |
+|---|---|
+| **WhatsApp / support voice notes** | Save one agent voice via `/voices/create`, then generate replies in any of the 12 languages with `voice_id` |
+| **Real-time / streaming playback** | Switch from `/voices/clone` to HTTP streaming (`POST /voices/clone/stream`) or WebSocket (`GET /voices/clone/ws`) |
+| **Dubbing full videos with speaker cloning** | Use [dubbing](../dubbing/SKILL.md) to automatically transcribe, translate, clone speakers, and export video/subtitles |
+| **Trust & safety / provenance checks** | Verify whether audio was synthesized by Sarvam using `POST /voices/watermark/detect` (free, 5 req/min) |
 
 ## Full Docs
 

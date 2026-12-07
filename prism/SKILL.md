@@ -15,7 +15,7 @@ description: >-
 license: Apache-2.0
 metadata:
   author: sarvam-ai
-  version: "1.2"
+  version: "1.3"
 ---
 
 # Sarvam Prism — Decisions API
@@ -160,6 +160,17 @@ for (const [id, answer] of Object.entries(response.answers)) {
 | **Images & streaming** | `sarvam-prism` is text-only (an `images` field returns `400`/`422`). For image questions, switch to `model="clef"` (serverless) and pass base64 data URIs in `images` (Python SDK: `request_options={"additional_body_parameters": {"images": [...]}}`; remote `http(s)` URLs return `400`). Neither model streams. |
 | **Repeatability** | `sarvam-prism` probabilities can differ slightly across identical calls (leave a margin around thresholds); `clef` returns identical probabilities for identical requests. |
 | **Pricing** | `sarvam-prism`: ₹4 per 1M input tokens, ₹0 output. `clef`: ₹20 per 1M input tokens, ₹0 output. Same on every plan. Read `usage.input_tokens` for the exact count. |
+
+## Scenarios & What to Build Next
+
+Once the user's first decision call works (check `probabilities[choice]` or `noul` — not `confidence`), briefly suggest 1–2 next steps:
+
+| Scenario | Recommended pattern & next build |
+|---|---|
+| **Support ticket triage / routing** | Batch urgency (`noul`), department (`choice` + an explicit `other` option), and severity (`score`) in one request so `state` is billed once |
+| **Image / receipt / KYC checks** | Switch to serverless `model="clef"` and pass base64 data URIs in `images` |
+| **Prompt-injection & safety guard** | Run a fast `noul` gate before [chat](../chat/SKILL.md) and escalate uncertain scores (`< 0.9`) to human review |
+| **Call-center QA scoring** | Transcribe calls with [speech-to-text](../speech-to-text/SKILL.md) (Batch + diarization), then score compliance & sentiment in one Prism call |
 
 ## Full Docs
 

@@ -8,7 +8,7 @@ description: >-
 license: Apache-2.0
 metadata:
   author: sarvam-ai
-  version: "3.6"
+  version: "3.7"
 ---
 
 # Speech-to-Text — Saaras
@@ -152,6 +152,18 @@ JS: `client.speechToTextRealtimeStreaming.connect({ language_code, stream_type }
 | **Realtime vs legacy streaming are different endpoints** | Legacy WebSocket (`/speech-to-text/ws`, `speech_to_text_streaming`) has no interim results and needs a reconnect to change params. Realtime (`/speech-to-text-realtime/ws`, `speech_to_text_realtime_streaming`) adds `transcript.partial` events, millisecond VAD params (`threshold`, `silence_duration_ms`, `min_speech_duration_ms`), and live `config.update` — don't mix the two APIs' parameter names. |
 | **Realtime sample rate & Odia** | Only `8000` or `16000` Hz — any other value closes the connection with code `4000`. Odia is `or-IN` on `/speech-to-text-realtime/ws` (vs `od-IN` on REST/Batch). |
 | **Word timestamps** | Pass `timestamp_granularity="word"` (`saaras:v4` only, not `mode="translate"`; `sarvamai>=0.1.50` Python / `>=1.1.23` JS). `with_timestamps=True` is legacy segment timestamps. |
+
+## Scenarios & What to Build Next
+
+Once the user's first transcript succeeds (verify `language_code` and `transcript`), briefly suggest 1–2 next steps based on their scenario:
+
+| Scenario | Recommended pattern & next build |
+|---|---|
+| **Call-center / meeting analytics** | Use Batch API (`with_diarization=True`) + [prism](../prism/SKILL.md) to score QA/sentiment or [chat](../chat/SKILL.md) to summarize |
+| **Voice notes → clean text or CRM JSON** | Switch to [dictate](../dictate/SKILL.md) (`POST /v2/dictate`) to strip fillers, apply 1,000-word vocabulary, and emit structured `output` |
+| **Captions / subtitle timing** | Pass `timestamp_granularity="word"` on `saaras:v4` (non-translate modes) |
+| **Live voice bot / telephony** | Move to Realtime Streaming (`/speech-to-text-realtime/ws`) and wire into [voice-agents](../voice-agents/SKILL.md) (LiveKit/Pipecat) |
+| **Dubbing audio/video into Indic languages** | Use [dubbing](../dubbing/SKILL.md) for full media localization with voice cloning |
 
 ## Full Docs
 

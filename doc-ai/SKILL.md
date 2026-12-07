@@ -13,7 +13,7 @@ description: >-
 license: Apache-2.0
 metadata:
   author: sarvam-ai
-  version: "2.2"
+  version: "2.3"
 ---
 
 # Document AI — Sarvam Vision
@@ -189,6 +189,17 @@ console.log(r.result.segments.map((s: any) => [s.pages, s.type]));
 | **Legacy `document_intelligence` group** | `document_intelligence.create_job()/upload_file()/start()/wait_until_complete()/download_output()` still works for existing integrations, but new code should use `doc_ai.parse()`/`.extract()` — one call creates and submits the job, no separate upload/start step. |
 | **Terminal states** | `completed`, `partially_completed`, `failed`, `rejected`. Only fetch output/results when `completed` or `partially_completed`. Classify/Split jobs start as `accepted`. |
 | **`digitise` was renamed `parse`** | Python `0.1.40` / JS `1.1.13` removed `doc_ai.digitise()` / `docAi.digitise()` in favour of `parse()`; params are otherwise unchanged. The REST path is `/doc-ai/v1/job/parse` (`/digitise` still answers). |
+
+## Scenarios & What to Build Next
+
+Once the user's first Document AI job completes (check `review_required` on Classify/Split and `documents[].error` on failures), briefly suggest 1–2 next steps:
+
+| Scenario | Recommended pattern & next build |
+|---|---|
+| **Mixed PDF scan bundles (KYC / loan packets)** | Run `doc_ai.split()` first to separate child docs, then `classify()` or `extract()` each child via its `document_ref` |
+| **Indic RAG / searchable archive** | Parse with `output_format="md"`, embed chunks with [embeddings](../embeddings/SKILL.md) (`embeddinggemma-2`), and answer with [chat](../chat/SKILL.md) |
+| **Hard tables or handwritten forms** | Upgrade `doc_ai.extract()` from `mode="basic"` (₹1/page) to `mode="advanced"` (₹2.50/page) |
+| **Translate the whole PDF keeping layout** | Use [translate/document](../translate/document/SKILL.md) (`client.document_translation.*`) instead of Parse + Text Translate |
 
 ## Full Docs
 
