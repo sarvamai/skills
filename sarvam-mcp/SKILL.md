@@ -14,7 +14,7 @@ license: Apache-2.0
 compatibility: Requires sarvam-mcp connected (or installable via uvx/pip) and network access to api.sarvam.ai.
 metadata:
   author: sarvam-ai
-  version: "2.4"
+  version: "2.5"
 ---
 
 # Sarvam MCP
@@ -58,20 +58,29 @@ Never use `sarvam_code_*` for a live translate/TTS/STT request. Never burn `sarv
 
 | Task | Tool |
 |------|------|
-| Transcribe | `sarvam_tools_stt_transcribe` |
-| Speech → English | `sarvam_tools_stt_translate` |
-| Audio >~30s / diarization | `sarvam_tools_stt_batch_submit` → `_stt_batch_status` |
-| Speak text | `sarvam_tools_tts_speak` |
+| Transcribe / Speech → English | `sarvam_tools_stt_transcribe` (`mode="translate"` for English) |
+| Realtime STT (mono WAV) | `sarvam_tools_stt_realtime` |
+| Audio >~30s / diarization | `sarvam_tools_stt_batch_submit` → `_stt_batch_status` / `_stt_batch_download` |
+| Dictate (cleaned speech) | `sarvam_tools_dictate_clip` / `_dictate_job_submit` / `_status` / `_delete` |
+| Speak text / stream | `sarvam_tools_tts_speak` / `_tts_stream` |
+| Instant Voice Cloning (beta) | `sarvam_tools_cloned_voice_create` / `_speak` / `_list` / `_get` / `_delete` / `_watermark_detect` |
 | Translate text | `sarvam_tools_translate` |
-| Transliterate / LID / analytics | `sarvam_tools_transliterate` / `_identify_language` / `_text_analytics` |
-| Chat complete | `sarvam_tools_llm_complete` |
+| Translate whole document | `sarvam_tools_document_translate` → `_document_translate_status` |
+| Dub video / audio (official) | `sarvam_tools_dubbing_submit` → `_dubbing_status` |
+| Transliterate / LID | `sarvam_tools_transliterate` / `_identify_language` |
+| Chat complete (V1 / V2) | `sarvam_tools_llm_complete` / `sarvam_tools_chat_v2_complete` |
+| Responses API / models | `sarvam_tools_responses_create` / `sarvam_tools_list_models` |
+| Text embeddings | `sarvam_tools_embed` (`embeddinggemma-2`, serverless) |
+| Calibrated decisions | `sarvam_tools_prism_decide` (`sarvam-prism` or `clef`, serverless) |
 | Document → text / HTML / JSON | `sarvam_tools_vision_parse` |
 | Document fields (schema) | `sarvam_tools_vision_extract` |
-| Label a document or pages | `sarvam_tools_vision_classify` |
+| Label a document | `sarvam_tools_vision_classify` |
 | Split a multi-document PDF | `sarvam_tools_vision_split` |
-| Resume / check a document job | `sarvam_tools_vision_job_status` |
-| Pronunciation dicts | `sarvam_tools_pronunciation_*` |
-| Set / rotate API key | `sarvam_tools_set_api_key` |
+| Resume / check a document job | `sarvam_tools_vision_job_status` / `_vision_capabilities` |
+| Pronunciation dicts | `sarvam_tools_pronunciation_list` / `_get` / `_create` / `_update` / `_delete` |
+| Set API key / upgrade MCP | `sarvam_tools_set_api_key` / `sarvam_tools_upgrade` |
+
+(`sarvam_tools_text_analytics` is kept only as a retired stub that raises — use `sarvam_tools_prism_decide` or `sarvam_tools_vision_extract` instead.)
 
 **Build-time** (coding help):
 
@@ -80,9 +89,10 @@ Never use `sarvam_code_*` for a live translate/TTS/STT request. Never burn `sarv
 | Unsure which model/lang | `sarvam_code_recommend_model` |
 | Endpoint shape | `sarvam_code_api_reference` |
 | Snippet | `sarvam_code_snippet` |
+| Framework / migration / SageMaker | `sarvam_code_integration` |
 | Speakers / languages | `sarvam_code_speakers` / `_languages` |
 | Validate draft body | `sarvam_code_validate_request` |
-| Docs search / pricing | `sarvam_code_search_docs` / `_pricing` |
+| Pricing / rate limits | `sarvam_code_pricing` / `_rate_limits` |
 
 Coding flow: `recommend_model` → `snippet` or `api_reference` → `validate_request`.
 
@@ -92,18 +102,18 @@ For parameters and env knobs, read [references/tools.md](references/tools.md).
 
 | Setting | Default |
 |---------|---------|
-| STT model | `saaras:v3` |
-| TTS model / speaker | SDK code: `bulbul:v4-flash` / persona ID (`aparna_hi_customer`). Live `tts_speak` / `tts_stream` / `voice` / `dub` (sarvam-mcp ≥ 0.2.11): `model` / `tts_model` = `bulbul:v4-flash` + persona ID; omit the speaker for the `shubh_enhi_ads` default. On older servers the schema enums only `bulbul:v3` + short names (`priya`) — check the connected schema and do not send a v4 persona ID unless it lists `bulbul:v4-flash`. |
-| LLM | `sarvam-30b` (use `sarvam-105b` for hard reasoning) |
-| Translate model | `mayura:v1` (switch to `sarvam-translate:v1` for broader Indic coverage) |
+| STT model | `saaras:v4` (REST, Batch, and Realtime) |
+| TTS model / speaker | SDK code: `bulbul:v4-flash` / persona ID (`aparna_hi_customer`). Live `tts_speak` / `tts_stream` / `voice` / `dub`: `bulbul:v3` (API default, speaker `shubh`) or `bulbul:v4-flash` (default speaker `shubh_enhi_ads`). |
+| LLM | `sarvam-105b` (flagship, 128K ctx) or `sarvam-105b-conversations` (32K, dialogue/voice); open-weight Token Factory models via `/v2` (`glm5.3`, `glm5.3-flash`, `gemma4`, `deepseekv4.1-flash-1017`, `qwen38-27b`, etc.) |
+| Translate model | `mayura:v1` (switch to `sarvam-translate:v1` for 23-language coverage) |
 | Audio path | Absolute local path |
-| Language codes | BCP-47 (`hi-IN`, `ta-IN`, **`od-IN`** not `or-IN`) |
+| Language codes | BCP-47 (`hi-IN`, `ta-IN`; Odia is `od-IN` on REST STT/TTS/translate, `or-IN` on realtime STT, Dictate, Document Translation, and Dubbing) |
 
 ### 4. Auth
 
 Key sources (env wins): `SARVAM_API_KEY`, or `~/.sarvam/credentials` (`api_key = sk_...`).
 
-Dashboard: https://dashboard.sarvam.ai/key-management
+Dashboard: https://indus.sarvam.ai/key-management
 
 On auth failure:
 

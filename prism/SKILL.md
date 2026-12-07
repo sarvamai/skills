@@ -1,21 +1,21 @@
 ---
 name: prism
 description: >-
-  Write correct Sarvam Prism code (`sarvam-prism`, the System-1 decision model
-  built on Sarvam 105B) — the Decisions API (`client.decisions.create`,
-  `POST /v2/systemone`) that answers typed yes/no (`noul`), pick-one
-  (`choice`) and ordered-scale (`score`) questions with a calibrated
-  probability for every option. Use this skill when building routing, triage,
-  moderation, intent or label classification, scoring, prompt-injection
-  checks, or judging of agent runs in Python or JS/TS — anywhere you would
-  otherwise prompt a chat model to "answer yes or no" or "reply with one of
-  these labels" and parse the reply. Not for generating text (use chat), not
-  for classifying or splitting document files (use doc-ai), and not for
-  images (text only).
+  Write correct Sarvam Decisions API code (`sarvam-prism` and `clef`, both
+  serverless on `POST /v2/systemone` via `client.decisions.create`) that
+  answers typed yes/no (`noul`), pick-one (`choice`) and ordered-scale
+  (`score`) questions with a calibrated probability for every option. Use this
+  skill when building routing, triage, moderation, intent or label
+  classification, scoring, prompt-injection checks, or judging of agent runs in
+  Python or JS/TS — anywhere you would otherwise prompt a chat model to "answer
+  yes or no" or "reply with one of these labels" and parse the reply. Use
+  `clef` when questions involve images (base64 data URIs). Not for generating
+  text (use chat) and not for classifying or splitting multi-page document
+  files (use doc-ai).
 license: Apache-2.0
 metadata:
   author: sarvam-ai
-  version: "1.1"
+  version: "1.2"
 ---
 
 # Sarvam Prism — Decisions API
@@ -41,10 +41,11 @@ You send a **state** (the input to decide on) and a map of **typed questions**. 
 
 | Situation | Use |
 |-----------|-----|
-| A fixed set of answers (yes/no, a label, a level) and you want a probability to gate on | **Prism** |
-| High volume of small judgements — ₹4 / 1M input tokens, ₹0 output, ~0.14 s per short call (measured from one location) | **Prism** |
-| Free-form text, summaries, explanations, tool calling, images | [chat](../chat/SKILL.md) |
-| You need the *reason* for the answer | [chat](../chat/SKILL.md) — Prism returns probabilities only, no explanation |
+| A fixed set of answers (yes/no, a label, a level) and you want a probability to gate on | **Prism** (`sarvam-prism`) |
+| High volume of small text judgements — ₹4 / 1M input tokens, ₹0 output | **Prism** (`sarvam-prism`) |
+| Typed decisions about **images** (base64 data URIs) or up to 65,536 tokens/request — ₹20 / 1M input tokens, ₹0 output | **Clef** (`clef`, serverless on the same `/v2/systemone` endpoint; 1–255 `choice` options, 1–10 `score` levels) |
+| Free-form text, summaries, explanations, tool calling | [chat](../chat/SKILL.md) |
+| You need the *reason* for the answer | [chat](../chat/SKILL.md) — decision models return probabilities only, no explanation |
 
 Worked patterns (routing, injection guard, judging agent runs, moderation, voice intents, concurrency) and a design checklist: [references/recipes.md](references/recipes.md).
 
@@ -156,9 +157,9 @@ for (const [id, answer] of Object.entries(response.answers)) {
 | **Batch questions on one state** | The state is billed **once per request**; each question adds only its own tokens. Same 3 questions: 153 input tokens in one request vs 181 as three requests. Prefer one request per state. |
 | **Limits fail the whole request** | 32,768 tokens **per question** (state + that question + options). If any one question is over → `422 question 'u' encodes to 45029 tokens, over the 32768-token limit` and **nothing** is answered; the state is never truncated, so check size first. No cap on the number of questions (30 verified). Each request must finish in 60 s, else `503 model_overloaded` — split large batches. |
 | **Errors: bad key is `403`, not `401`** | Missing/invalid key → `403 invalid_api_key_error`. `402` = empty credits, `429` = rate limit. Retry only `429`/`502`/`503` with backoff; fix `4xx`. Branch on status/`code`, not message text. Validation errors carry `param` (the field path). SDK classes: `NotFoundError`, `UnprocessableEntityError`, `ForbiddenError` (all subclass `ApiError`) in both Python and JS. |
-| **Text only, no streaming** | An `images` field is refused (image URL → `400`, inline image → `422`). Every response is one JSON body. Works on English, Hindi, and Hinglish input (verified); the docs report Indian-language answers clear a 0.9 threshold less often (≈38% vs ≈69% English), so expect more human review there. |
-| **Repeatability** | Identical requests can differ slightly in `choice`/`score` probabilities (observed ±0.003 on `choice`; `noul` was identical across 4 runs). The top answer is stable. Leave a margin around thresholds instead of testing for exact equality. |
-| **Pricing** | ₹4 per 1M input tokens, ₹0 output, on every plan. Read `usage.input_tokens` for the exact count. |
+| **Images & streaming** | `sarvam-prism` is text-only (an `images` field returns `400`/`422`). For image questions, switch to `model="clef"` (serverless) and pass base64 data URIs in `images` (Python SDK: `request_options={"additional_body_parameters": {"images": [...]}}`; remote `http(s)` URLs return `400`). Neither model streams. |
+| **Repeatability** | `sarvam-prism` probabilities can differ slightly across identical calls (leave a margin around thresholds); `clef` returns identical probabilities for identical requests. |
+| **Pricing** | `sarvam-prism`: ₹4 per 1M input tokens, ₹0 output. `clef`: ₹20 per 1M input tokens, ₹0 output. Same on every plan. Read `usage.input_tokens` for the exact count. |
 
 ## Full Docs
 
@@ -166,6 +167,7 @@ Fetch parameter details, benchmarks, error table, and rate limits from:
 
 - **https://docs.sarvam.ai/llms.txt** — comprehensive docs index
 - [Sarvam Prism model page](https://docs.sarvam.ai/api/token-factory/models/sarvam-prism)
+- [Clef model page](https://docs.sarvam.ai/api/token-factory/models/clef)
 - [Decisions API guide](https://docs.sarvam.ai/api/token-factory/decisions-api)
 - [API reference — `POST /v2/systemone`](https://docs.sarvam.ai/api-reference/decisions/systemone)
 - [Pricing & Rate Limits](https://docs.sarvam.ai/api/getting-started/pricing)

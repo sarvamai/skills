@@ -10,12 +10,12 @@ description: >-
 license: Apache-2.0
 metadata:
   author: sarvam-ai
-  version: "1.1"
+  version: "1.2"
 ---
 
 # Dubbing — Sarvam AI
 
-> Live in-chat dubbing → [sarvam-mcp](../sarvam-mcp) (`sarvam_tools_dub`). This skill = **SDK code**.
+> Live in-chat dubbing → [sarvam-mcp](../sarvam-mcp) (`sarvam_tools_dubbing_submit` / `_dubbing_status`; or `sarvam_tools_dub` for short-audio STT→translate→TTS). This skill = **SDK code**.
 
 > Translating a PDF/Word/Excel file's text? → [translate/document](../translate/document/SKILL.md) — a different API.
 
@@ -25,7 +25,7 @@ metadata:
 
 ## What this API does
 
-Localizes a video or audio file into up to 12 Indian languages **in one job**, preserving each speaker's voice via voice cloning, and exports dubbed video, isolated audio, and SRT subtitles. Async, like `translate/document`, but **exports fire automatically** once the pipeline finishes — no manual per-language trigger call needed (unlike document translation).
+Localizes a video or audio file into up to 12 Indian languages **in one job**, preserving each speaker's voice via voice cloning, and exports dubbed video (`video`), mixed audio (`audio`), isolated vocals (`audio_vocals`), and subtitles (`srt`, `vtt`; `mp3` is not accepted and returns 400). Async, like `translate/document`, but **exports fire automatically** once the pipeline finishes — no manual per-language trigger call needed (unlike document translation).
 
 Every integration follows five steps: **create → upload → start → poll status → poll exports**.
 
@@ -146,4 +146,4 @@ Fetch voice options, register/tone control, and the full job-lifecycle reference
 - **https://docs.sarvam.ai/llms.txt** — comprehensive docs index
 - [Dubbing Overview](https://docs.sarvam.ai/api/api-guides-tutorials/dubbing/overview)
 - [Job Lifecycle](https://docs.sarvam.ai/api/api-guides-tutorials/dubbing/job-lifecycle)
-- [Rate Limits](https://docs.sarvam.ai/api/ratelimits)
+- [Pricing & Rate Limits](https://docs.sarvam.ai/api/getting-started/pricing#rate-limits)

@@ -6,7 +6,7 @@
 
 <p align="center">
   <a href="https://docs.sarvam.ai">Documentation</a> •
-  <a href="https://dashboard.sarvam.ai">Get API Key</a> •
+  <a href="https://indus.sarvam.ai/key-management">Get API Key</a> •
   <a href="https://agentskills.io/specification">Agent Skills Spec</a>
 </p>
 
@@ -26,11 +26,15 @@ The [vibe-coding](./vibe-coding) skill is **stack- and vendor-agnostic**—it is
 
 | Skill | Description |
 |-------|-------------|
-| [sarvam-mcp](./sarvam-mcp) | **MCP (any harness)** — live `sarvam_tools_*` vs build-time `sarvam_code_*`, composites, auth, install, Bulbul v4 Flash in `tts_*` / `voice` / `dub`. Use for in-chat Sarvam actions. |
-| [chat](./chat) | **SDK** — Sarvam-105B/30B completions, streaming, reasoning, `content=None` gotcha. |
-| [prism](./prism) | **SDK** — Sarvam Prism, the System-1 decision model: `client.decisions.create()` answers typed yes/no, choice and score questions with a calibrated probability per option (routing, triage, moderation, scoring). |
-| [speech-to-text](./speech-to-text) | **SDK** — Saaras v3 REST, Batch + diarization, WebSocket streaming. |
+| [sarvam-mcp](./sarvam-mcp) | **MCP (any harness)** — live `sarvam_tools_*` (STT, Dictate, TTS, Voice Cloning, Translate, Chat V1/V2, Responses, Embeddings, Prism/Clef, Document AI, Document Translation, Dubbing, composites) vs build-time `sarvam_code_*`, auth, install. Use for in-chat Sarvam actions. |
+| [chat](./chat) | **SDK** — Sarvam-105B + Token Factory open-weight models (`/v2`), streaming, reasoning, `content=None` gotcha. |
+| [responses](./responses) | **SDK** — Stateless Responses API (`POST /v2/responses`): flat tool schemas, per-model reasoning effort, logprobs with `include`. |
+| [embeddings](./embeddings) | **SDK** — EmbeddingGemma 2 (`POST /v2/embeddings`, serverless): 768-dim unit-length vectors, task prefixes, Matryoshka truncation. |
+| [prism](./prism) | **SDK** — Decisions API (`sarvam-prism` and multimodal `clef`, both serverless): `client.decisions.create()` answers typed yes/no, choice and score questions with a calibrated probability per option. |
+| [speech-to-text](./speech-to-text) | **SDK** — Saaras v4 REST, Batch + diarization, word timestamps, keyterms, WebSocket & Realtime streaming. |
+| [dictate](./dictate) | **SDK** — Dictate API (`/v2/dictate`, jobs, live WebSocket): cleaned speech-to-text, custom vocabulary, style rules, structured output. |
 | [text-to-speech](./text-to-speech) | **SDK** — Bulbul v4 Flash persona voices, REST/stream/WebSocket, pronunciation dicts, v3/v4 param traps. |
+| [voice-cloning](./voice-cloning) | **SDK** — Instant Voice Cloning (Beta): create/manage saved voices, REST/HTTP stream/WebSocket cloning, watermark detection. |
 | [translate/text](./translate/text) | **SDK** — Mayura / Sarvam-Translate text translation signatures and silent failures. |
 | [translate/document](./translate/document) | **SDK** — Document Translation API: async create → upload → start → poll → export pipeline for PDF, Word, Excel, PowerPoint, HTML. |
 | [doc-ai](./doc-ai) | **SDK** — Sarvam Vision Document AI: `doc_ai.parse()`/`.extract()`/`.classify()`/`.split()` — OCR, schema-based field extraction, document classification, and splitting multi-document PDFs. |
@@ -47,7 +51,11 @@ npx skills add sarvamai/skills
 # Install a specific skill
 npx skills add sarvamai/skills --skill sarvam-mcp
 npx skills add sarvamai/skills --skill chat
+npx skills add sarvamai/skills --skill responses
+npx skills add sarvamai/skills --skill embeddings
 npx skills add sarvamai/skills --skill prism
+npx skills add sarvamai/skills --skill dictate
+npx skills add sarvamai/skills --skill voice-cloning
 npx skills add sarvamai/skills --skill translate/text
 npx skills add sarvamai/skills --skill translate/document
 npx skills add sarvamai/skills --skill doc-ai
@@ -60,7 +68,7 @@ npx skills add sarvamai/skills --list
 
 ```bash
 # Setup (SDK skills)
-export SARVAM_API_KEY="your-api-key"  # get at dashboard.sarvam.ai
+export SARVAM_API_KEY="your-api-key"  # get at indus.sarvam.ai/key-management
 pip install sarvamai    # Python
 npm install sarvamai    # JavaScript/TypeScript
 
@@ -96,7 +104,7 @@ For everything else — full parameter tables, voice catalogs, language codes, r
 
 - [API Documentation](https://docs.sarvam.ai)
 - [llms.txt](https://docs.sarvam.ai/llms.txt)
-- [Dashboard](https://dashboard.sarvam.ai)
+- [Dashboard](https://indus.sarvam.ai)
 - [Cookbook](https://github.com/sarvamai/sarvam-ai-cookbook)
 - [Discord](https://discord.com/invite/5rAsykttcs)
 - [GitHub](https://github.com/sarvamai)

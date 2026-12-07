@@ -76,4 +76,4 @@ Fetch language codes, mode examples, script options, and numeral formats from:
 
 - **https://docs.sarvam.ai/llms.txt** — comprehensive docs index
 - [Translation Guide](https://docs.sarvam.ai/api/api-guides-tutorials/text-processing/translation)
-- [Rate Limits](https://docs.sarvam.ai/api/ratelimits)
+- [Pricing & Rate Limits](https://docs.sarvam.ai/api/getting-started/pricing#rate-limits)
