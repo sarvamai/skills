@@ -93,7 +93,8 @@ fs.writeFileSync("output.wav", Buffer.from(response.audioB64 ?? response.audio, 
 | **Text & file limits** | `/voices/create`: ≤50 MB (10–15 s single clean speaker recommended). Inline `ref_audio`: ≤10 MB, ≤15 s. `text`: ≤1,000 chars on REST/HTTP stream (≤2,500 chars/msg on WebSocket). |
 | **Omitting `language_code`** | Auto-detects from script; romanized Indic returns `400`. Short Assamese without `ৰ`/`ৱ` can be misdetected as Bengali — pass `as-IN` explicitly. |
 | **`pace` vs `max_audio_duration`** | Mutually exclusive (`400` if both sent). `pace` is `0.5`–`2.0`. |
-| **`opus` sample rate** | `opus` only works at `8000`, `16000`, `24000`, or `48000` Hz (not `22050`). Default sample rate is `24000` Hz. |
+| **Stream codec defaults to `wav`** | `/voices/clone/stream` and `/voices/clone/ws` default to `output_audio_codec=wav` (RIFF header + PCM), changed from `mp3` on 2026-12-07. Pass `output_audio_codec="mp3"` if your client expects MP3. `/voices/clone` (REST) was already `wav`. |
+| **Omitted sample rate is `22050` Hz** | `speech_sample_rate` defaults to `22050` Hz (was `24000`). For headerless codecs (`linear16`, `mulaw`, `alaw`) you must decode at that rate or set it explicitly. `opus` only works at `8000`, `16000`, `24000`, or `48000` Hz (not `22050`) and defaults to `24000` Hz. |
 | **Delete path** | `DELETE /voices/delete/{voice_id}` (not `DELETE /voices/{voice_id}`). Starter plan caps orgs at 50 saved voices (`403 TIER_LIMIT_REACHED`); delete unused voices to free slots. |
 | **Watermark detection** | `POST /voices/watermark/detect` checks up to 120 s (≤10 MB), is **free** (no credits), limited to 5 req/min; clips <5 s are usually `inconclusive`. |
 | **Pricing** | ₹2.00 per 1,000 characters on all published plans (PAYG / Pro / Growth / Business). |
