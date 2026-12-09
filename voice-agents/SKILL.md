@@ -51,10 +51,13 @@ class VoiceAgent(Agent):
         self.session.generate_reply()
 
 async def entrypoint(ctx: JobContext):
-    # Do NOT pass vad= — VAD is handled internally by the Sarvam plugin
+    # Do NOT pass a VAD instance — VAD is handled internally by the Sarvam plugin
     session = AgentSession(
-        turn_detection="stt",       # let Sarvam STT handle turn detection
-        min_endpointing_delay=0.07  # ~70ms matches Sarvam STT processing latency
+        vad=None,
+        turn_handling={
+            "turn_detection": "stt",            # let Sarvam STT handle turn detection
+            "endpointing": {"min_delay": 0.2},  # default is 0.5 s; below ~0.2 s saves nothing
+        },
     )
     await session.start(agent=VoiceAgent(), room=ctx.room)
 
@@ -130,7 +133,7 @@ const client = new SarvamAIClient({ apiSubscriptionKey: "YOUR_SARVAM_API_KEY" })
 
 | Gotcha | Detail |
 |--------|--------|
-| **LiveKit: no `vad=`** | Do NOT pass `vad=` to `AgentSession` — VAD is handled internally by the Sarvam plugin. Set `turn_detection="stt"` and `min_endpointing_delay=0.07` instead. |
+| **LiveKit: no `vad=`** | Do NOT pass a VAD instance to `AgentSession` — VAD is handled internally by the Sarvam plugin. Set `turn_handling={"turn_detection": "stt", "endpointing": {"min_delay": 0.2}}`; `min_endpointing_delay` is deprecated. Don't drop `min_delay` below 0.2: the Sarvam final transcript lands 0.2–0.25 s after end of speech, so `0.07` replied only 10–30 ms sooner in Sarvam's tests. |
 | **LiveKit: `flush_signal=True`** | Required on `sarvam.STT` for speech start/end events and proper turn-taking. |
 | **TTS voice params differ by plugin** | LiveKit (`livekit-plugins-sarvam` through 1.5.2): `target_language_code` + `speaker`. `language_code=` on `sarvam.TTS()` is rejected. Pipecat (1.0): `settings=SarvamTTSService.Settings(voice=..., language=..., model=...)` — `voice`, not `speaker`, and not bare constructor kwargs. |
 | **v4 speakers are persona IDs** | `model="bulbul:v4-flash"` needs `voice_language_style` (`simran_en_customer`, `aparna_hi_customer`). Short names (`shubh`, `anand`, `priya`) 400. LiveKit defaults a missing speaker to `anushka` when the model is not v3 — always pass `speaker`. Hindi: `aparna_hi_customer`. Tamil: `gokul_ta_narration`. No v4 personas for `ml-IN` / `od-IN` — use `bulbul:v3` there. |
