@@ -10,12 +10,12 @@ description: >-
 license: Apache-2.0
 metadata:
   author: sarvam-ai
-  version: "1.1"
+  version: "1.3"
 ---
 
 # Dubbing — Sarvam AI
 
-> Live in-chat dubbing → [sarvam-mcp](../sarvam-mcp) (`sarvam_tools_dub`). This skill = **SDK code**.
+> Live in-chat dubbing → [sarvam-mcp](../sarvam-mcp) (`sarvam_tools_dubbing_submit` / `_dubbing_status`; or `sarvam_tools_dub` for short-audio STT→translate→TTS). This skill = **SDK code**.
 
 > Translating a PDF/Word/Excel file's text? → [translate/document](../translate/document/SKILL.md) — a different API.
 
@@ -25,7 +25,7 @@ metadata:
 
 ## What this API does
 
-Localizes a video or audio file into up to 12 Indian languages **in one job**, preserving each speaker's voice via voice cloning, and exports dubbed video, isolated audio, and SRT subtitles. Async, like `translate/document`, but **exports fire automatically** once the pipeline finishes — no manual per-language trigger call needed (unlike document translation).
+Localizes a video or audio file into up to 12 Indian languages **in one job**, preserving each speaker's voice via voice cloning, and exports dubbed video (`video`), mixed audio (`audio`), isolated vocals (`audio_vocals`), and subtitles (`srt`, `vtt`; `mp3` is not accepted and returns 400). Async, like `translate/document`, but **exports fire automatically** once the pipeline finishes — no manual per-language trigger call needed (unlike document translation).
 
 Every integration follows five steps: **create → upload → start → poll status → poll exports**.
 
@@ -139,6 +139,17 @@ console.log(exports.filter((e) => e.status === "completed"));
 | **Signed URLs expire** | `upload_url` and `download_url` are short-lived (~24h for downloads). Re-poll `export-status` for a fresh download link rather than caching the URL. |
 | **File limits** | Max size/duration depend on plan: 2GB/1hr (Starter), 3GB/1hr (Pro), 4GB/4hr (Business). |
 
+## Scenarios & What to Build Next
+
+Once the user downloads their first dubbed export (verify `export_status` entries have `status == "completed"`), briefly suggest 1–2 next steps:
+
+| Scenario | Recommended pattern & next build |
+|---|---|
+| **Multi-language video localization** | Pass all target languages (up to 12) and formats (`["video", "srt", "vtt"]`) in a single job — no need for one job per language |
+| **Fine-tune tone & speed** | Set `register` (`formal`, `modern-colloquial`, `common-indic`, `academic`) and `pace_preset` (`slow`, `moderate`, `normal`, `fast`) |
+| **Consistent brand narrator (no cloning)** | Set `voice_cloning=False` with a preset `voice_id`, or build custom voice clips with [voice-cloning](../voice-cloning/SKILL.md) |
+| **Short-clip quick dub in chat** | For a quick <30 s audio clip via MCP, use `sarvam_tools_dub` (or `sarvam_tools_dubbing_submit` for full video) |
+
 ## Full Docs
 
 Fetch voice options, register/tone control, and the full job-lifecycle reference from:
@@ -146,4 +157,4 @@ Fetch voice options, register/tone control, and the full job-lifecycle reference
 - **https://docs.sarvam.ai/llms.txt** — comprehensive docs index
 - [Dubbing Overview](https://docs.sarvam.ai/api/api-guides-tutorials/dubbing/overview)
 - [Job Lifecycle](https://docs.sarvam.ai/api/api-guides-tutorials/dubbing/job-lifecycle)
-- [Rate Limits](https://docs.sarvam.ai/api/ratelimits)
+- [Pricing & Rate Limits](https://docs.sarvam.ai/api/getting-started/pricing#rate-limits)
