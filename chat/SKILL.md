@@ -32,6 +32,7 @@ metadata:
 | `gemma4` | 256K | Serverless (`/v2`) | Text + image, low-latency answers (reasoning off by default) |
 | `deepseekv4.1-flash-1017` | 1M | Serverless (`/v2`) | Long documents, text + image, cost-sensitive reasoning |
 | `deepseekv4.1-flash-1017-interactive` | 1M | Serverless (`/v2`) | High-throughput (>200 tok/s) variant |
+| `deepseekv4.1-flash-1214` | 1M | Serverless (`/v2`) | Newest DeepSeek V4.1 Flash checkpoint; same API as 1017 |
 | `qwen38-27b` | 256K | Serverless (`/v2`) | Mid-size reasoning with image input and tool calling |
 | `deepseekv4-pro` | 1M | Provisioned Throughput (`/v2`) | Enabled per organisation (contact support) |
 | `kimi-k3.1-pro` | 1M | Provisioned Throughput (`/v2`) | Text + image + video; enabled per organisation (contact support) |
@@ -106,7 +107,7 @@ Once the user's first completion works (verify `content` is non-empty, not consu
 | Scenario | Recommended pattern & next build |
 |---|---|
 | **Indic chatbot / voice agent** | Switch to `sarvam-105b-conversations` (32K, low latency) and pair with [voice-agents](../voice-agents/SKILL.md) (LiveKit/Pipecat) |
-| **Coding, long-context, or multimodal** | Use `/v2/chat/completions` with `glm5.3` (1M coding), `gemma4` (256K + images), or `deepseekv4.1-flash-1017` (1M cost-efficient) |
+| **Coding, long-context, or multimodal** | Use `/v2/chat/completions` with `glm5.3` (1M coding), `gemma4` (256K + images), or `deepseekv4.1-flash-1214` (1M cost-efficient, newest checkpoint) |
 | **Routing, triage, or moderation** | Don't parse LLM text — offload yes/no, choice, and score gates to [prism](../prism/SKILL.md) (`sarvam-prism` or multimodal `clef`) |
 | **RAG over Indic docs** | Chain [doc-ai](../doc-ai/SKILL.md) (`parse`) → [embeddings](../embeddings/SKILL.md) (`embeddinggemma-2`) → `sarvam-105b` |
 | **Stateless Responses API** | If migrating from OpenAI Responses, use [responses](../responses/SKILL.md) (`POST /v2/responses`) |

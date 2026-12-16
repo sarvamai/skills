@@ -104,7 +104,7 @@ For parameters and env knobs, read [references/tools.md](references/tools.md).
 |---------|---------|
 | STT model | `saaras:v4` (REST, Batch, and Realtime) |
 | TTS model / speaker | SDK code: `bulbul:v4-flash` / persona ID (`aparna_hi_customer`). Live `tts_speak` / `tts_stream` / `voice` / `dub`: `bulbul:v3` (API default, speaker `shubh`) or `bulbul:v4-flash` (default speaker `shubh_enhi_ads`). |
-| LLM | `sarvam-105b` (flagship, 128K ctx) or `sarvam-105b-conversations` (32K, dialogue/voice); open-weight Token Factory models via `/v2` (`glm5.3`, `glm5.3-flash`, `gemma4`, `deepseekv4.1-flash-1017`, `qwen38-27b`, etc.) |
+| LLM | `sarvam-105b` (flagship, 128K ctx) or `sarvam-105b-conversations` (32K, dialogue/voice); open-weight Token Factory models via `/v2` (`glm5.3`, `glm5.3-flash`, `gemma4`, `deepseekv4.1-flash-1017`, `deepseekv4.1-flash-1214`, `qwen38-27b`, etc.) |
 | Translate model | `mayura:v1` (switch to `sarvam-translate:v1` for 23-language coverage) |
 | Audio path | Absolute local path |
 | Language codes | BCP-47 (`hi-IN`, `ta-IN`; Odia is `od-IN` on REST STT/TTS/translate, `or-IN` on realtime STT, Dictate, Document Translation, and Dubbing) |

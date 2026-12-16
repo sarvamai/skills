@@ -25,7 +25,7 @@ metadata:
 
 ## Supported Models
 
-- **Serverless:** `sarvam-105b`, `sarvam-105b-conversations`, `glm5.3`, `glm5.3-flash`, `gemma4`, `deepseekv4.1-flash-1017`, `deepseekv4.1-flash-1017-interactive`, `qwen38-27b`
+- **Serverless:** `sarvam-105b`, `sarvam-105b-conversations`, `glm5.3`, `glm5.3-flash`, `gemma4`, `deepseekv4.1-flash-1017`, `deepseekv4.1-flash-1017-interactive`, `deepseekv4.1-flash-1214`, `qwen38-27b`
 - **Provisioned Throughput (enabled per org):** `deepseekv4-pro`, `kimi-k3.1-pro`
 
 ## Quick Start (Python)
@@ -71,7 +71,7 @@ console.log(response.output);
 | **Per-model `reasoning.effort`** | `glm5.3` / `glm5.3-flash`: `"low"` or `"high"` only (literal `"max"` returns `400`; omit for default). `gemma4`: `"low"` or `"high"` (off if omitted). `deepseek*`: `"none"`, `"low"`, `"high"`, `"max"`. `kimi-k3.1-pro`: `"low"`, `"medium"`, `"high"`, `"max"` (`"none"` → `400`). |
 | **No default `max_output_tokens`** | Omitting `max_output_tokens` allows unbounded generation (reasoning tokens count toward it). Always set it explicitly. |
 | **Logprobs require `include`** | Send `top_logprobs` together with `include=["message.output_text.logprobs"]` (otherwise logprobs come back empty). Rejected (`400`) on `glm5.3`, `gemma4`, and `kimi-k3.1-pro`. |
-| **Unsupported open-weight fields** | Sending `n` (even `n=1`), `stop`, `logprobs`, or `repetition_penalty` returns `400` on open-weight models. `top_k` returns `400` on `glm5.3`, `kimi-k3.1-pro`, `qwen38-27b`, and `deepseekv4.1-flash-1017` (`-interactive` accepts it). |
+| **Unsupported open-weight fields** | Sending `n` (even `n=1`), `stop`, `logprobs`, or `repetition_penalty` returns `400` on open-weight models. `top_k` returns `400` on `glm5.3`, `kimi-k3.1-pro`, and `qwen38-27b`; both `deepseekv4.1-flash-1017` variants accept it. |
 | **Streaming has no `[DONE]`** | With `stream=True`, streams end on `response.completed`, `response.incomplete`, or `response.failed` (no `[DONE]` sentinel; usage is on the terminal event). |
 
 ## Scenarios & What to Build Next
