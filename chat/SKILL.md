@@ -32,6 +32,7 @@ metadata:
 | `gemma4` | 256K | Serverless (`/v2`) | Text + image, low-latency answers (reasoning off by default) |
 | `deepseekv4.1-flash-1017` | 1M | Serverless (`/v2`) | Long documents, text + image, cost-sensitive reasoning |
 | `deepseekv4.1-flash-1017-interactive` | 1M | Serverless (`/v2`) | High-throughput (>200 tok/s) variant |
+| `deepseekv4.1-flash-1214` | 1M | Serverless (`/v2`) | Newest DeepSeek V4.1 Flash checkpoint — same API, limits and price as `1017`; try it on your own prompts before switching production traffic |
 | `qwen38-27b` | 256K | Serverless (`/v2`) | Mid-size reasoning with image input and tool calling |
 | `deepseekv4-pro` | 1M | Provisioned Throughput (`/v2`) | Enabled per organisation (contact support) |
 | `kimi-k3.1-pro` | 1M | Provisioned Throughput (`/v2`) | Text + image + video; enabled per organisation (contact support) |
