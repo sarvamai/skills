@@ -90,4 +90,4 @@ Once the user's first response succeeds (verify `max_output_tokens` is set and `
 - **https://docs.sarvam.ai/llms.txt** — comprehensive docs index
 - [Responses API Guide](https://docs.sarvam.ai/api/token-factory/responses-api)
 - [API Reference — `POST /v2/responses`](https://docs.sarvam.ai/api-reference/responses/create)
-- [Pricing & Rate Limits](https://docs.sarvam.ai/api/getting-started/pricing#rate-limits)
+- [Pricing & Credits](https://docs.sarvam.ai/api/getting-started/pricing) · [Rate Limits](https://docs.sarvam.ai/api/getting-started/rate-limits)

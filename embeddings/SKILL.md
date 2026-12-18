@@ -115,4 +115,4 @@ Once the user verifies their first embeddings call (check `len(vec) == 768` and 
 
 - **https://docs.sarvam.ai/llms.txt** — comprehensive docs index
 - [EmbeddingGemma 2 Model Page](https://docs.sarvam.ai/api/token-factory/models/embeddinggemma-2)
-- [Pricing & Rate Limits](https://docs.sarvam.ai/api/getting-started/pricing#rate-limits)
+- [Pricing & Credits](https://docs.sarvam.ai/api/getting-started/pricing) · [Rate Limits](https://docs.sarvam.ai/api/getting-started/rate-limits)

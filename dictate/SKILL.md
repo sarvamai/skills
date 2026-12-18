@@ -108,4 +108,4 @@ Once the user's first clip works (verify `response.degraded is None` and compare
 - **https://docs.sarvam.ai/llms.txt** — comprehensive docs index
 - [Dictate API Overview](https://docs.sarvam.ai/api/api-guides-tutorials/dictate/overview)
 - [API Reference — Clip](https://docs.sarvam.ai/api-reference/dictate/clip)
-- [Pricing & Rate Limits](https://docs.sarvam.ai/api/getting-started/pricing#rate-limits)
+- [Pricing & Credits](https://docs.sarvam.ai/api/getting-started/pricing) · [Rate Limits](https://docs.sarvam.ai/api/getting-started/rate-limits)

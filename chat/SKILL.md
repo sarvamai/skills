@@ -119,4 +119,4 @@ Fetch detailed parameters, tool calling, streaming, and examples from:
 - [Chat Completions (V1 & V2)](https://docs.sarvam.ai/api/token-factory/chat-completions)
 - [Open-Weight Models](https://docs.sarvam.ai/api/token-factory/models)
 - [Model Specs](https://docs.sarvam.ai/api/getting-started/models)
-- [Pricing & Rate Limits](https://docs.sarvam.ai/api/getting-started/pricing#rate-limits)
+- [Pricing & Credits](https://docs.sarvam.ai/api/getting-started/pricing) · [Rate Limits](https://docs.sarvam.ai/api/getting-started/rate-limits)

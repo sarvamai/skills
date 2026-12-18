@@ -158,5 +158,5 @@ Fetch supported formats, genre options, style guidelines, and language codes fro
 - **https://docs.sarvam.ai/llms.txt** — comprehensive docs index
 - [Document Translation Overview](https://docs.sarvam.ai/api/api-guides-tutorials/doc-translation/overview)
 - [Poll and Export Guide](https://docs.sarvam.ai/api/api-guides-tutorials/doc-translation/how-to/poll-and-export)
-- [Pricing & Rate Limits](https://docs.sarvam.ai/api/getting-started/pricing#rate-limits)
+- [Pricing & Credits](https://docs.sarvam.ai/api/getting-started/pricing) · [Rate Limits](https://docs.sarvam.ai/api/getting-started/rate-limits)
 - [references/api-flow.md](references/api-flow.md) — full poll-and-export code loop
