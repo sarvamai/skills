@@ -157,4 +157,4 @@ Fetch voice options, register/tone control, and the full job-lifecycle reference
 - **https://docs.sarvam.ai/llms.txt** — comprehensive docs index
 - [Dubbing Overview](https://docs.sarvam.ai/api/api-guides-tutorials/dubbing/overview)
 - [Job Lifecycle](https://docs.sarvam.ai/api/api-guides-tutorials/dubbing/job-lifecycle)
-- [Pricing & Rate Limits](https://docs.sarvam.ai/api/getting-started/pricing#rate-limits)
+- [Pricing & Credits](https://docs.sarvam.ai/api/getting-started/pricing) · [Rate Limits](https://docs.sarvam.ai/api/getting-started/rate-limits)

@@ -114,4 +114,4 @@ Once the user's first cloned clip plays cleanly, briefly suggest 1–2 next step
 - **https://docs.sarvam.ai/llms.txt** — comprehensive docs index
 - [Instant Voice Cloning Overview](https://docs.sarvam.ai/api/api-guides-tutorials/voice-cloning/overview)
 - [Supported Languages](https://docs.sarvam.ai/api/api-guides-tutorials/voice-cloning/supported-languages)
-- [Pricing & Rate Limits](https://docs.sarvam.ai/api/getting-started/pricing#rate-limits)
+- [Pricing & Credits](https://docs.sarvam.ai/api/getting-started/pricing) · [Rate Limits](https://docs.sarvam.ai/api/getting-started/rate-limits)

@@ -162,4 +162,4 @@ Fetch framework integration guides, environment setup, and advanced patterns fro
 - [LiveKit Guide](https://docs.sarvam.ai/api/integration/build-voice-agent-with-live-kit)
 - [Pipecat Guide](https://docs.sarvam.ai/api/integration/build-voice-agent-with-pipecat)
 - [Bulbul v4 Flash voices](https://docs.sarvam.ai/api/api-guides-tutorials/text-to-speech/voices)
-- [Pricing & Rate Limits](https://docs.sarvam.ai/api/getting-started/pricing#rate-limits)
+- [Pricing & Credits](https://docs.sarvam.ai/api/getting-started/pricing) · [Rate Limits](https://docs.sarvam.ai/api/getting-started/rate-limits)
