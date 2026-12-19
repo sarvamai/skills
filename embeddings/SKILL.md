@@ -98,7 +98,7 @@ The API does **not** add prefixes automatically. Prepend one to every string:
 | **`encoding_format`** | Only `"float"` (default) or `"base64"` (768 little-endian float32 values). Any other value returns `400`. |
 | **Token limit is pre-estimated high** | Checked before tokenization at ~1.25 tokens/English word; a ~7,000-word string can fail with `400` ("Estimated tokens exceed 8192"). Keep chunks under ~6,500 words. |
 | **Empty list & text-only** | `input=[]` returns `400`. Image embeddings are not supported. |
-| **Auth errors are `403`** | Invalid/missing key returns `403 invalid_api_key_error` (not `401`). |
+| **Auth errors are `403`** | Invalid/missing key returns `403 invalid_api_key_error` on the model APIs (not `401`). Dubbing, Document Translation, Document AI and the voice library return `401` instead. |
 
 ## Scenarios & What to Build Next
 
@@ -115,4 +115,5 @@ Once the user verifies their first embeddings call (check `len(vec) == 768` and 
 
 - **https://docs.sarvam.ai/llms.txt** — comprehensive docs index
 - [EmbeddingGemma 2 Model Page](https://docs.sarvam.ai/api/token-factory/models/embeddinggemma-2)
-- [Pricing & Rate Limits](https://docs.sarvam.ai/api/getting-started/pricing#rate-limits)
+- [Rate limits](https://docs.sarvam.ai/api/getting-started/rate-limits)
+- [Pricing & credits](https://docs.sarvam.ai/api/getting-started/pricing)

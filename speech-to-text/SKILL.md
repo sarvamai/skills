@@ -175,4 +175,5 @@ Fetch streaming protocol, batch API SDK examples, and codec details from:
 - [Realtime Streaming API](https://docs.sarvam.ai/api/api-guides-tutorials/speech-to-text/realtime-streaming)
 - [Keyterm Prompting](https://docs.sarvam.ai/api/api-guides-tutorials/speech-to-text/how-to/keyterms)
 - [Batch API + Diarization](https://docs.sarvam.ai/api/api-guides-tutorials/speech-to-text/batch-api)
-- [Pricing & Rate Limits](https://docs.sarvam.ai/api/getting-started/pricing#rate-limits)
+- [Rate limits](https://docs.sarvam.ai/api/getting-started/rate-limits)
+- [Pricing & credits](https://docs.sarvam.ai/api/getting-started/pricing)

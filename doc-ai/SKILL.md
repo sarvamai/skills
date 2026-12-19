@@ -209,4 +209,5 @@ Fetch schema rules, table-extraction details, and rate limits from:
 - [Document AI Overview](https://docs.sarvam.ai/api/api-guides-tutorials/document-intelligence/overview)
 - [Languages, Formats & Limits](https://docs.sarvam.ai/api/api-guides-tutorials/document-intelligence/languages-formats-limits)
 - [Sarvam Vision Model Page](https://docs.sarvam.ai/api/api-guides-tutorials/models/sarvam-vision)
-- [Pricing & Rate Limits](https://docs.sarvam.ai/api/getting-started/pricing#rate-limits)
+- [Rate limits](https://docs.sarvam.ai/api/getting-started/rate-limits)
+- [Pricing & credits](https://docs.sarvam.ai/api/getting-started/pricing)
