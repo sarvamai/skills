@@ -187,4 +187,5 @@ Fetch the voice catalog, ranked picks, streaming protocol, and codec options fro
 - [TTS Overview](https://docs.sarvam.ai/api/api-guides-tutorials/text-to-speech/overview)
 - [HTTP Stream](https://docs.sarvam.ai/api/api-guides-tutorials/text-to-speech/streaming-api/http-stream)
 - [Pronunciation Dictionary](https://docs.sarvam.ai/api/api-guides-tutorials/text-to-speech/pronunciation-dictionary)
-- [Pricing & Rate Limits](https://docs.sarvam.ai/api/getting-started/pricing#rate-limits)
+- [Rate limits](https://docs.sarvam.ai/api/getting-started/rate-limits)
+- [Pricing & credits](https://docs.sarvam.ai/api/getting-started/pricing)
