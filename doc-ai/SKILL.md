@@ -206,7 +206,7 @@ Once the user's first Document AI job completes (check `review_required` on Clas
 Fetch schema rules, table-extraction details, and rate limits from:
 
 - **https://docs.sarvam.ai/llms.txt** — comprehensive docs index
-- [Document AI Overview](https://docs.sarvam.ai/api/api-guides-tutorials/document-intelligence/overview)
-- [Languages, Formats & Limits](https://docs.sarvam.ai/api/api-guides-tutorials/document-intelligence/languages-formats-limits)
-- [Sarvam Vision Model Page](https://docs.sarvam.ai/api/api-guides-tutorials/models/sarvam-vision)
+- [Document AI Overview](https://docs.sarvam.ai/doc-ai/getting-started/overview)
+- [Languages, Formats & Limits](https://docs.sarvam.ai/doc-ai/api/document-intelligence/languages-formats-limits)
+- [Sarvam Vision Model Page](https://docs.sarvam.ai/api/getting-started/models)
 - [Pricing & Rate Limits](https://docs.sarvam.ai/api/getting-started/pricing#rate-limits)
