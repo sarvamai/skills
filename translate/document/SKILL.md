@@ -156,7 +156,7 @@ Once the user exports their first translated document, briefly suggest 1–2 nex
 Fetch supported formats, genre options, style guidelines, and language codes from:
 
 - **https://docs.sarvam.ai/llms.txt** — comprehensive docs index
-- [Document Translation Overview](https://docs.sarvam.ai/api/api-guides-tutorials/doc-translation/overview)
-- [Poll and Export Guide](https://docs.sarvam.ai/api/api-guides-tutorials/doc-translation/how-to/poll-and-export)
+- [Document Translation Overview](https://docs.sarvam.ai/doc-ai/translate/overview)
+- [Poll and Export Guide](https://docs.sarvam.ai/doc-ai/translate/poll-and-export)
 - [Pricing & Rate Limits](https://docs.sarvam.ai/api/getting-started/pricing#rate-limits)
 - [references/api-flow.md](references/api-flow.md) — full poll-and-export code loop
