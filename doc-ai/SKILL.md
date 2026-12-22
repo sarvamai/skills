@@ -31,7 +31,7 @@ metadata:
 
 ## What this API does
 
-**Sarvam Vision** is a 3B-parameter document-intelligence model, exposed through the **Document AI** API (SDK group: `doc_ai` / `docAi`). Four job types share one lifecycle (create → poll → fetch):
+**Sarvam Vision** (`sarvam-vision-v1`) is a 3B-parameter document model, exposed through the **Document AI** API (SDK group: `doc_ai` / `docAi`). Four job types share one lifecycle (create → poll → fetch):
 
 | Job | What it returns | Best for |
 |-----|------------------|----------|
@@ -206,7 +206,7 @@ Once the user's first Document AI job completes (check `review_required` on Clas
 Fetch schema rules, table-extraction details, and rate limits from:
 
 - **https://docs.sarvam.ai/llms.txt** — comprehensive docs index
-- [Document AI Overview](https://docs.sarvam.ai/api/api-guides-tutorials/document-intelligence/overview)
-- [Languages, Formats & Limits](https://docs.sarvam.ai/api/api-guides-tutorials/document-intelligence/languages-formats-limits)
+- [Document AI Overview](https://docs.sarvam.ai/api/api-guides-tutorials/document-ai/overview)
+- [Best Practices: Languages, Formats & Limits](https://docs.sarvam.ai/api/api-guides-tutorials/document-ai/best-practices)
 - [Sarvam Vision Model Page](https://docs.sarvam.ai/api/api-guides-tutorials/models/sarvam-vision)
 - [Pricing & Rate Limits](https://docs.sarvam.ai/api/getting-started/pricing#rate-limits)
