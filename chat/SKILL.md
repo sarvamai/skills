@@ -9,7 +9,7 @@ description: >-
 license: Apache-2.0
 metadata:
   author: sarvam-ai
-  version: "3.7"
+  version: "3.8"
 ---
 
 # Chat Completions — Sarvam AI
@@ -30,6 +30,7 @@ metadata:
 | `glm5.3` | 1M | Serverless (`/v2`) | Coding, long-horizon agents (reasoning always on) |
 | `glm5.3-flash` | 1M | Serverless (`/v2`) | Fast reasoning with image input |
 | `gemma4` | 256K | Serverless (`/v2`) | Text + image, low-latency answers (reasoning off by default) |
+| `deepseekv4.1-flash-1214` | 1M | Serverless (`/v2`) | Newest DeepSeek V4.1 Flash checkpoint, text + image reasoning |
 | `deepseekv4.1-flash-1017` | 1M | Serverless (`/v2`) | Long documents, text + image, cost-sensitive reasoning |
 | `deepseekv4.1-flash-1017-interactive` | 1M | Serverless (`/v2`) | High-throughput (>200 tok/s) variant |
 | `qwen38-27b` | 256K | Serverless (`/v2`) | Mid-size reasoning with image input and tool calling |
@@ -38,7 +39,7 @@ metadata:
 
 `sarvam-30b` and `sarvam-m` are **deprecated** and return `400` — migrate to `sarvam-105b` or `sarvam-105b-conversations`. Fixed-context variants (`sarvam-105b-32k`, `sarvam-30b-16k`) are retired.
 
-Open-weight models on `/v2/chat/completions` are **GA** via `client.chat.completions_v2(...)` (Python), `client.chat.completionsV2(...)` (JS), or the OpenAI SDK pointed at `https://api.sarvam.ai/v2`. Stateless `POST /v2/responses` and serverless text embeddings (`POST /v2/embeddings`, `embeddinggemma-2`) share the same `/v2` base URL and API key.
+Open-weight models on `/v2/chat/completions` are **GA** via `client.chat.completions_v2(...)` (Python), `client.chat.completionsV2(...)` (JS), or the OpenAI SDK pointed at `https://api.sarvam.ai/v2`. Query `GET https://api.sarvam.ai/v2/models` (no API key needed) for live Token Factory model IDs, context limits, status, and pricing. Stateless `POST /v2/responses` and serverless text embeddings (`POST /v2/embeddings`, `embeddinggemma-2`) share the same `/v2` base URL and API key.
 
 ## Quick Start (Python)
 

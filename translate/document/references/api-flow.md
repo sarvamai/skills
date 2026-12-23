@@ -98,7 +98,7 @@ for (const t of status.translations ?? []) {
     });
     while (true) {
         const exportStatus = await client.documentTranslation.getExportStatus(
-            jobId, { exportId: exportJob.export_id }
+            jobId, { export_id: exportJob.export_id }
         );
         if (exportStatus.export_state === "Completed") {
             downloads[t.target_language_code] = exportStatus.download_url;

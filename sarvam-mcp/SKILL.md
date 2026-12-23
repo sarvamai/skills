@@ -14,7 +14,7 @@ license: Apache-2.0
 compatibility: Requires sarvam-mcp connected (or installable via uvx/pip) and network access to api.sarvam.ai.
 metadata:
   author: sarvam-ai
-  version: "2.6"
+  version: "2.7"
 ---
 
 # Sarvam MCP
@@ -60,14 +60,14 @@ Never use `sarvam_code_*` for a live translate/TTS/STT request. Never burn `sarv
 |------|------|
 | Transcribe / Speech → English | `sarvam_tools_stt_transcribe` (`mode="translate"` for English) |
 | Realtime STT (mono WAV) | `sarvam_tools_stt_realtime` |
-| Audio >~30s / diarization | `sarvam_tools_stt_batch_submit` → `_stt_batch_status` / `_stt_batch_download` |
-| Dictate (cleaned speech) | `sarvam_tools_dictate_clip` / `_dictate_job_submit` / `_status` / `_delete` |
-| Speak text / stream | `sarvam_tools_tts_speak` / `_tts_stream` |
+| Audio >~30s / diarization | `sarvam_tools_stt_batch_submit` → `sarvam_tools_stt_batch_status` / `sarvam_tools_stt_batch_download` |
+| Dictate (cleaned speech) | `sarvam_tools_dictate_clip` / `sarvam_tools_dictate_job_submit` (`_status` / `_delete`) |
+| Speak text / stream | `sarvam_tools_tts_speak` / `sarvam_tools_tts_stream` |
 | Instant Voice Cloning (beta) | `sarvam_tools_cloned_voice_create` / `_speak` / `_list` / `_get` / `_delete` / `_watermark_detect` |
 | Translate text | `sarvam_tools_translate` |
-| Translate whole document | `sarvam_tools_document_translate` → `_document_translate_status` |
-| Dub video / audio (official) | `sarvam_tools_dubbing_submit` → `_dubbing_status` |
-| Transliterate / LID | `sarvam_tools_transliterate` / `_identify_language` |
+| Translate whole document | `sarvam_tools_document_translate` → `sarvam_tools_document_translate_status` |
+| Dub video / audio (official) | `sarvam_tools_dubbing_submit` → `sarvam_tools_dubbing_status` |
+| Transliterate / LID | `sarvam_tools_transliterate` / `sarvam_tools_identify_language` |
 | Chat complete (V1 / V2) | `sarvam_tools_llm_complete` / `sarvam_tools_chat_v2_complete` |
 | Responses API / models | `sarvam_tools_responses_create` / `sarvam_tools_list_models` |
 | Text embeddings | `sarvam_tools_embed` (`embeddinggemma-2`, serverless) |
@@ -76,7 +76,7 @@ Never use `sarvam_code_*` for a live translate/TTS/STT request. Never burn `sarv
 | Document fields (schema) | `sarvam_tools_vision_extract` |
 | Label a document | `sarvam_tools_vision_classify` |
 | Split a multi-document PDF | `sarvam_tools_vision_split` |
-| Resume / check a document job | `sarvam_tools_vision_job_status` / `_vision_capabilities` |
+| Resume / check a document job | `sarvam_tools_vision_job_status` / `sarvam_tools_vision_capabilities` |
 | Pronunciation dicts | `sarvam_tools_pronunciation_list` / `_get` / `_create` / `_update` / `_delete` |
 | Set API key / upgrade MCP | `sarvam_tools_set_api_key` / `sarvam_tools_upgrade` |
 
@@ -104,7 +104,7 @@ For parameters and env knobs, read [references/tools.md](references/tools.md).
 |---------|---------|
 | STT model | `saaras:v4` (REST, Batch, and Realtime) |
 | TTS model / speaker | SDK code: `bulbul:v4-flash` / persona ID (`aparna_hi_customer`). Live `tts_speak` / `tts_stream` / `voice` / `dub`: `bulbul:v3` (API default, speaker `shubh`) or `bulbul:v4-flash` (default speaker `shubh_enhi_ads`). |
-| LLM | `sarvam-105b` (flagship, 128K ctx) or `sarvam-105b-conversations` (32K, dialogue/voice); open-weight Token Factory models via `/v2` (`glm5.3`, `glm5.3-flash`, `gemma4`, `deepseekv4.1-flash-1017`, `qwen38-27b`, etc.) |
+| LLM | `sarvam-105b` (flagship, 128K ctx) or `sarvam-105b-conversations` (32K, dialogue/voice); open-weight Token Factory models via `/v2` (`glm5.3`, `glm5.3-flash`, `gemma4`, `deepseekv4.1-flash-1214`, `deepseekv4.1-flash-1017`, `qwen38-27b`, etc.) |
 | Translate model | `mayura:v1` (switch to `sarvam-translate:v1` for 23-language coverage) |
 | Audio path | Absolute local path |
 | Language codes | BCP-47 (`hi-IN`, `ta-IN`; Odia is `od-IN` on REST STT/TTS/translate, `or-IN` on realtime STT, Dictate, Document Translation, and Dubbing) |
@@ -181,7 +181,7 @@ When a user tests a tool for the first time or asks *"what can I build with Sarv
 ## When MCP is missing
 
 1. Read [references/install.md](references/install.md) and help the user connect the server.
-2. If they only need code: use sibling skills `translate/text`, `translate/document`, `speech-to-text`, `text-to-speech`, `chat`, `prism`, or https://docs.sarvam.ai/llms.txt.
+2. If they only need code: use sibling skills [text-translation](../translate/text/SKILL.md), [document-translation](../translate/document/SKILL.md), [speech-to-text](../speech-to-text/SKILL.md), [text-to-speech](../text-to-speech/SKILL.md), [chat](../chat/SKILL.md), [prism](../prism/SKILL.md), or https://docs.sarvam.ai/llms.txt.
 
 ## References (load on demand)
 

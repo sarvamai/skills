@@ -45,8 +45,8 @@ The [vibe-coding](./vibe-coding) skill is **stack- and vendor-agnostic**—it is
 ## Installation
 
 ```bash
-# Install all skills
-npx skills add sarvamai/skills
+# Install all top-level skills (13), or include nested translate/* skills (all 15)
+npx skills add sarvamai/skills --full-depth
 
 # Install a specific skill
 npx skills add sarvamai/skills --skill sarvam-mcp
@@ -54,16 +54,19 @@ npx skills add sarvamai/skills --skill chat
 npx skills add sarvamai/skills --skill responses
 npx skills add sarvamai/skills --skill embeddings
 npx skills add sarvamai/skills --skill prism
+npx skills add sarvamai/skills --skill speech-to-text
 npx skills add sarvamai/skills --skill dictate
+npx skills add sarvamai/skills --skill text-to-speech
 npx skills add sarvamai/skills --skill voice-cloning
-npx skills add sarvamai/skills --skill translate/text
-npx skills add sarvamai/skills --skill translate/document
+npx skills add sarvamai/skills --full-depth --skill text-translation
+npx skills add sarvamai/skills --full-depth --skill document-translation
 npx skills add sarvamai/skills --skill doc-ai
 npx skills add sarvamai/skills --skill dubbing
+npx skills add sarvamai/skills --skill voice-agents
 npx skills add sarvamai/skills --skill vibe-coding
 
 # Browse skills interactively
-npx skills add sarvamai/skills --list
+npx skills add sarvamai/skills --full-depth --list
 ```
 
 ```bash

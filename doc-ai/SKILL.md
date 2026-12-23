@@ -13,7 +13,7 @@ description: >-
 license: Apache-2.0
 metadata:
   author: sarvam-ai
-  version: "2.3"
+  version: "2.4"
 ---
 
 # Document AI — Sarvam Vision
@@ -27,7 +27,7 @@ metadata:
 > SDK floor for the code below: Python `sarvamai>=0.1.40`, JS `sarvamai@>=1.1.13`. Older versions have `doc_ai.digitise()` instead of `parse()` and no `classify()`/`split()`.
 
 > [!IMPORTANT]
-> Auth: `api-subscription-key` header — NOT `Authorization: Bearer`. Base URL: `https://api.sarvam.ai` (NOT `/v1` — that prefix is only for the OpenAI-compatible chat endpoint)
+> Auth: `api-subscription-key` header — NOT `Authorization: Bearer` (missing/bad key returns `401`). Base URL: `https://api.sarvam.ai` (NOT `/v1` — that prefix is only for the OpenAI-compatible chat endpoint)
 
 ## What this API does
 
@@ -57,8 +57,7 @@ with open("document.pdf", "rb") as f:
     job = client.doc_ai.parse(
         file=[("document.pdf", f, "application/pdf")],
         language="hi-IN",
-        # `parse()` has no output_format kwarg (output is HTML by default) — send it as a raw form field:
-        request_options={"additional_body_parameters": {"output_format": "md"}},   # "html", "md", or "json"
+        output_format="md",  # "html" (default), "md", or "json"
     )
 
 TERMINAL = {"completed", "partially_completed", "failed", "rejected"}
@@ -81,11 +80,10 @@ import { SarvamAIClient } from "sarvamai";
 const client = new SarvamAIClient({ apiSubscriptionKey: process.env.SARVAM_API_KEY });
 
 // `file` is an array, even for one document
-// `parse()` has no output_format option in JS — output is HTML. For md/json, POST /doc-ai/v1/job/parse
-// directly with an `output_format` form field.
 const job = await client.docAi.parse({
   file: [fs.createReadStream("document.pdf")],
   language: "hi-IN",
+  output_format: "md",  // "html" (default), "md", or "json"
 });
 
 const TERMINAL = new Set(["completed", "partially_completed", "failed", "rejected"]);
@@ -176,7 +174,7 @@ console.log(r.result.segments.map((s: any) => [s.pages, s.type]));
 | **`schema` is a JSON string** | Sent as a multipart form field: `json.dumps(schema)` in Python, `JSON.stringify(schema)` in JS — not a raw object/dict. |
 | **JS uses wire names, not camelCase** | Unlike the rest of the JS SDK, `doc_ai` params/fields are snake_case on the wire: `output_format` (not `outputFormat`), `job_id`, `pages_processed`. Only the method names (`parse`, `getStatus`) are camelCased. |
 | **`language`, not `language_code`** | Document AI takes `language`. Passing `language_code` (the STT/translate convention) is silently ignored. |
-| **`output_format` values** | `"html"` (default), `"md"`, or `"json"` for Parse; `"json"` (default), `"csv"`, or `"xlsx"` for Extract. `"markdown"` returns `400` — use `"md"`. The SDK's `parse()` does not expose the field: Python needs `request_options={"additional_body_parameters": {...}}`; JS silently returns HTML (use REST for md/json). `extract()` takes `output_format` normally. |
+| **`output_format` values** | `"html"` (default), `"md"`, or `"json"` for Parse; `"json"` (default), `"csv"`, or `"xlsx"` for Extract. `"markdown"` returns `400` — use `"md"`. Current SDKs (verified in `sarvamai==0.1.52` Python / `1.1.25` JS) expose `output_format` directly on both `parse()` and `extract()`; on older SDKs where `parse()` lacked the field, pass `request_options={"additional_body_parameters": {"output_format": "md"}}` in Python or `POST /doc-ai/v1/job/parse` directly in JS. |
 | **Don't use `get_results` for Parse jobs** | Parse output comes from `get_download_url` (a ZIP). In Python `get_results()` on a Parse job raises a pydantic `ValidationError` — the API tags it `type: "digitise"`, which the SDK's result union doesn't accept. `get_results` is for Extract, Classify and Split. |
 | **Classify/Split need `request`, and `config` is required** | `classify(file=...)` without `request={"config": {...}}` fails with `400 missing property 'config'`. To let the API suggest a document type, send `request={"config": {}}`. In JS, `request` is a property of the options object next to `file`. |
 | **Removed Split/Classify fields** | `scope` (Classify) and `method`, `pages_per_segment`, `segment_ranges`, `split_on`, `execution` (Split) were removed from the API (sending them is rejected). Classify always returns one decision per document; Split always finds boundaries automatically (use `constraints.must_split_before` or `page_ranges` if needed). |

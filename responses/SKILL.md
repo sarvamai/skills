@@ -10,7 +10,7 @@ description: >-
 license: Apache-2.0
 metadata:
   author: sarvam-ai
-  version: "1.1"
+  version: "1.2"
 ---
 
 # Responses API — Sarvam AI
@@ -25,8 +25,10 @@ metadata:
 
 ## Supported Models
 
-- **Serverless:** `sarvam-105b`, `sarvam-105b-conversations`, `glm5.3`, `glm5.3-flash`, `gemma4`, `deepseekv4.1-flash-1017`, `deepseekv4.1-flash-1017-interactive`, `qwen38-27b`
+- **Serverless:** `sarvam-105b`, `sarvam-105b-conversations`, `glm5.3`, `glm5.3-flash`, `gemma4`, `deepseekv4.1-flash-1214`, `deepseekv4.1-flash-1017`, `deepseekv4.1-flash-1017-interactive`, `qwen38-27b`
 - **Provisioned Throughput (enabled per org):** `deepseekv4-pro`, `kimi-k3.1-pro`
+
+Check `GET https://api.sarvam.ai/v2/models` (no API key needed) for live Token Factory model IDs and context limits.
 
 ## Quick Start (Python)
 
