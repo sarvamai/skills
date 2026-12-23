@@ -10,7 +10,7 @@ description: >-
 license: Apache-2.0
 metadata:
   author: sarvam-ai
-  version: "1.3"
+  version: "1.4"
 ---
 
 # Dubbing — Sarvam AI
@@ -20,7 +20,7 @@ metadata:
 > Translating a PDF/Word/Excel file's text? → [translate/document](../translate/document/SKILL.md) — a different API.
 
 > [!IMPORTANT]
-> Auth: `api-subscription-key` header — NOT `Authorization: Bearer`. Base URL: `https://api.sarvam.ai`.
+> Auth: `api-subscription-key` header — NOT `Authorization: Bearer` (missing/bad key returns `401`). Base URL: `https://api.sarvam.ai`.
 > `client.dubbing.upload()` requires `sarvamai>=0.1.31a1`.
 
 ## What this API does
@@ -127,7 +127,7 @@ console.log(exports.filter((e) => e.status === "completed"));
 | **Exports are automatic** | Unlike `translate/document`'s per-language `trigger_export`, dubbing auto-produces every format in `export_options` once the pipeline finishes (as long as `editor_flow` stays `false`, the default). There is no manual export-trigger call. |
 | **`editor_flow: true` doubles the cost** | ₹80/min vs ₹40/min on Starter, and it **suppresses auto-export** entirely (exports must be triggered manually in Creator Studio instead) — leave it `false` for API integrations. |
 | **Python has a documented upload helper** | `client.dubbing.upload(upload_url, media)` (`sarvamai>=0.1.31a1`) handles the signed PUT including the `x-ms-blob-type: BlockBlob` header, and accepts a path or an open binary file. No JS equivalent exists — PUT the file yourself with `fetch` and the same header, same as `translate/document`. |
-| **Python `start()` can throw even when the job starts fine** | Verified live against `sarvamai==0.1.34`: `client.dubbing.start(job_id=...)` raised `pydantic.ValidationError: data.job_id Field required` — the server's actual response body is `{"data": {"project_id": ..., "status": "queued", ...}}`, no `job_id` key, which the Python SDK's response model doesn't expect. The job **does** start server-side regardless (confirmed via `get_live_status` and a raw REST call) — wrap the `start()` call in try/except and move on to polling `get_live_status()`, which parses fine. This is Python-specific: `client.dubbing.start(jobId)` in JS (`sarvamai@1.1.10`) returned the same `project_id`-shaped body without error, since the JS SDK doesn't validate response shape as strictly. Re-check if a newer `sarvamai` (Python) has fixed this before assuming it's still broken. |
+| **Python `start()` can throw even when the job starts fine** | Verified live against `sarvamai==0.1.34`: `client.dubbing.start(job_id=...)` raised `pydantic.ValidationError: data.job_id Field required` — the server's actual response body is `{"data": {"project_id": ..., "status": "queued", ...}}`, no `job_id` key, which the Python SDK's response model doesn't expect. The job **does** start server-side regardless (confirmed via `get_live_status` and a raw REST call) — wrap the `start()` call in try/except and move on to polling `get_live_status()`, which parses fine. This is Python-specific: `client.dubbing.start(jobId)` in JS (`sarvamai@1.1.10`) returned the same `project_id`-shaped body without error, since the JS SDK doesn't validate response shape as strictly. Re-check if a newer `sarvamai` (Python) has fixed this before assuming it's still broken (checked in `sarvamai==0.1.52`: `DubbingStartData` still requires `job_id`). |
 | **JS `create()` needs `src_lang`/`target_langs`, not `source_language_code`/`target_language_codes`** | Verified live against `sarvamai@1.1.10`: passing `source_language_code`/`target_language_codes` — the exact field names shown in Sarvam's own published TS "SDK Code" sample for this endpoint — returns `400 InvalidInputError: src_lang: Field required, target_langs: Field required`. The JS SDK does **not** translate those field names to wire format for this call; only `src_lang`/`target_langs` work. This is a bug in Sarvam's own docs example, not a hypothetical — don't trust that sample as-is. (Python's `source_language_code`/`target_language_codes` do work correctly — this is JS-only.) |
 | **`job_id` is positional in JS** | `client.dubbing.start(jobId)`, `.getLiveStatus(jobId)`, `.getExportStatus(jobId, { limit })` — not `{ job_id }`. Python keeps the kwarg form (`job_id=...`). |
 | **`limit` defaults to 5 on export-status** | A 2-language × 3-format job has 6 export entries; the default `limit=5` silently truncates the list. Pass `limit` comfortably above `languages × formats` (max `100`). |

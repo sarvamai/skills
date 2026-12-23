@@ -111,3 +111,8 @@ Or: `npx @modelcontextprotocol/inspector uvx sarvam-mcp`
 | Server "hangs" in a terminal | Expected for stdio — let the client spawn it |
 | Slow first uvx run | Cold download; `uv tool install sarvam-mcp` |
 | Stale package | `uvx sarvam-mcp@latest` or `pip install -U sarvam-mcp` |
+
+## Companion MCP servers
+
+- **Docs MCP (no API key, read-only):** Streamable HTTP at `https://docs.sarvam.ai/_mcp/server` (`claude mcp add --transport http sarvam-docs https://docs.sarvam.ai/_mcp/server`) — exposes `searchDocs`, `keywordSearch`, `askDocs`, and `fetchPage`.
+- **Voice Agents MCP (OAuth):** `https://mcp.sarvam.ai/voice-agents` — manages deployed Voice Agents (not included in `sarvam-mcp`).

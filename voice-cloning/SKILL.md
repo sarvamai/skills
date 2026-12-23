@@ -11,7 +11,7 @@ description: >-
 license: Apache-2.0
 metadata:
   author: sarvam-ai
-  version: "1.1"
+  version: "1.2"
 ---
 
 # Instant Voice Cloning (Beta) — Sarvam AI
@@ -21,7 +21,7 @@ metadata:
 > Don't need a custom cloned voice? → [text-to-speech](../text-to-speech/SKILL.md) (Bulbul v4 Flash / v3).
 
 > [!IMPORTANT]
-> Auth: `api-subscription-key` header — NOT `Authorization: Bearer`. Base URL: `https://api.sarvam.ai`.
+> Auth: `api-subscription-key` header — `/voices/create` rejects `Authorization: Bearer` (`401`; `/voices/clone` returns `403` on bad key). Base URL: `https://api.sarvam.ai`.
 > SDK floor: Python `sarvamai>=0.1.37`, JS `sarvamai@>=1.1.12`. Only clone voices you have consent/rights to use.
 
 ## Two Cloning Paths
@@ -72,13 +72,13 @@ const created = await client.voiceCloning.createVoice({
   name: "my-voice",
   language: "en-IN",
 });
-const voiceId = created.data.voiceId;
+const voiceId = created.data.voice_id;
 
 const response = await client.voiceCloning.convert({
-  voiceId,
+  voice_id: voiceId,
   text: "नमस्ते, मैं आपकी कैसे मदद कर सकता हूँ?",
 });
-fs.writeFileSync("output.wav", Buffer.from(response.audioB64 ?? response.audio, "base64"));
+fs.writeFileSync("output.wav", Buffer.from(response.audio_b64 ?? response.audio, "base64"));
 ```
 
 ## Supported Languages (12)
@@ -90,10 +90,10 @@ fs.writeFileSync("output.wav", Buffer.from(response.audioB64 ?? response.audio, 
 | Gotcha | Detail |
 |--------|--------|
 | **Exactly one of `voice_id` or `ref_audio`** | Sending both or neither on `/voices/clone` returns `400`. `ref_text` is deprecated. |
-| **Text & file limits** | `/voices/create`: ≤50 MB (10–15 s single clean speaker recommended). Inline `ref_audio`: ≤10 MB, ≤15 s. `text`: ≤1,000 chars on REST/HTTP stream (≤2,500 chars/msg on WebSocket). |
+| **Text & file limits** | `/voices/create`: 5 s–60 s (cropped after leading-silence trim), ≤50 MB; 10–15 s clean single speaker recommended (`remove_background_noise=True` by default; silent clips fail `422 VALIDATION_FAILED`). Inline `ref_audio`: ≤10 MB, ≤15 s. `text`: ≤1,000 chars on REST/HTTP stream (≤2,500 chars/msg on WebSocket). |
 | **Omitting `language_code`** | Auto-detects from script; romanized Indic returns `400`. Short Assamese without `ৰ`/`ৱ` can be misdetected as Bengali — pass `as-IN` explicitly. |
 | **`pace` vs `max_audio_duration`** | Mutually exclusive (`400` if both sent). `pace` is `0.5`–`2.0`. |
-| **`opus` sample rate** | `opus` only works at `8000`, `16000`, `24000`, or `48000` Hz (not `22050`). Default sample rate is `24000` Hz. |
+| **`opus` & default sample rate** | `opus` only works at `8000`, `16000`, `24000`, or `48000` Hz (not `22050`). Default sample rate is `22050` Hz (`24000` Hz when `output_audio_codec="opus"`); decode headerless codecs (`linear16`, `mulaw`, `alaw`) at that rate or set `speech_sample_rate` explicitly. |
 | **Delete path** | `DELETE /voices/delete/{voice_id}` (not `DELETE /voices/{voice_id}`). Starter plan caps orgs at 50 saved voices (`403 TIER_LIMIT_REACHED`); delete unused voices to free slots. |
 | **Watermark detection** | `POST /voices/watermark/detect` checks up to 120 s (≤10 MB), is **free** (no credits), limited to 5 req/min; clips <5 s are usually `inconclusive`. |
 | **Pricing** | ₹2.00 per 1,000 characters on all published plans (PAYG / Pro / Growth / Business). |

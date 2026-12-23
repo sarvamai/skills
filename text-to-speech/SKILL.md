@@ -9,7 +9,7 @@ description: >-
 license: Apache-2.0
 metadata:
   author: sarvam-ai
-  version: "4.3"
+  version: "4.4"
 ---
 
 # Text-to-Speech — Bulbul
@@ -163,7 +163,7 @@ asyncio.run(tts_stream())
 | **No SSML** | SSML markup is NOT supported. Use `pace` (and on v4, `pitch` / `loudness`) plus sentence-boundary chunking. |
 | **Use native script** | Romanized Indic input ("Aapka order confirm ho gaya hai") degrades quality. Write Indic words in native script; keep English loanwords in Latin (`"आपका order confirm हो गया है"`). With `enable_preprocessing=true`, do not hand-expand numbers, dates, or currency. |
 | **`ml-IN` / `od-IN` have no dedicated v4 personas** | Both codes are accepted on `bulbul:v4-flash`: any persona speaks them when `language_code` is set, or use `bulbul:v3` with a v3 short name. |
-| **Pronunciation dictionary** | Pass `dict_id` on v4-flash the same way as v3 (10 dicts/user, 100 words/dict). Create via Python `client.pronunciation_dictionary.create(file=f)`. JS SDK upload is broken (missing multipart `Content-Type`) — use raw `fetch` + `FormData` with an explicit `Blob` type. The pronunciation-page limits row that says “v3 only” is stale; the examples on that page send `dict_id` with `bulbul:v4-flash`. |
+| **Pronunciation dictionary** | Pass `dict_id` on v4-flash the same way as v3 (10 dicts/user, 100 words/dict). Create via Python `client.pronunciation_dictionary.create(file=f)`. In JS (`sarvamai@1.1.25`), bare `fs.createReadStream()` omits multipart `Content-Type` — pass `{ path: "dict.json", contentType: "application/json" }` or `{ data: fs.readFileSync("dict.json"), filename: "dict.json", contentType: "application/json" }` (or raw `fetch` + `FormData` with an explicit JSON `Blob`). The pronunciation-page limits row that says “v3 only” is stale; the examples on that page send `dict_id` with `bulbul:v4-flash`. |
 
 ## Scenarios & What to Build Next
 

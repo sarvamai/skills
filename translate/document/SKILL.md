@@ -10,7 +10,7 @@ description: >-
 license: Apache-2.0
 metadata:
   author: sarvam-ai
-  version: "1.1"
+  version: "1.2"
 ---
 
 # Document Translation — Sarvam AI
@@ -20,7 +20,7 @@ metadata:
 > Translating short text (a sentence or paragraph)? → [text-translation](../text/SKILL.md) — `client.text.translate()`, not this API.
 
 > [!IMPORTANT]
-> Auth: `api-subscription-key` header — NOT `Authorization: Bearer`. Base URL: `https://api.sarvam.ai` (NOT `/v1` — that prefix is only for the OpenAI-compatible chat endpoint)
+> Auth: `api-subscription-key` header — NOT `Authorization: Bearer` (missing/bad key returns `401`). Base URL: `https://api.sarvam.ai` (NOT `/v1` — that prefix is only for the OpenAI-compatible chat endpoint)
 
 ## What this API does
 
@@ -121,12 +121,13 @@ console.log(job.job_id);
 | Start | `client.document_translation.start(job_id=...)` | `client.documentTranslation.start(jobId)` |
 | Poll status | `client.document_translation.get_live_status(job_id=...)` | `client.documentTranslation.getLiveStatus(jobId)` |
 | Trigger export | `client.document_translation.trigger_export(job_id=..., lang=...)` | `client.documentTranslation.triggerExport(jobId, { lang })` |
-| Poll export | `client.document_translation.get_export_status(job_id=..., export_id=...)` | `client.documentTranslation.getExportStatus(jobId, { exportId })` |
+| Poll export | `client.document_translation.get_export_status(job_id=..., export_id=...)` | `client.documentTranslation.getExportStatus(jobId, { export_id })` |
 
 ## Gotchas
 
 | Gotcha | Detail |
 |--------|--------|
+| **JS export options use `export_id` (snake_case)** | Pass `{ export_id }` (or `{ lang }`) to `getExportStatus(jobId, ...)` — passing `{ exportId }` is silently dropped by the JS SDK (`sarvamai@1.1.25`). |
 | **Upload is manual** | The SDK `create()` returns `upload_url` but does **not** PUT the file. You must upload separately with `httpx`/`fetch`/`curl`, including `x-ms-blob-type: BlockBlob` and a correct `Content-Type` header. Forgetting this leaves the job stuck — `start` will fail validation. |
 | **Export is per-language** | `trigger_export` handles **one** target language per call. Loop over `target_language_codes` and call export once for each. There is no "export all" method. |
 | **Export before Completed → 409** | Calling `trigger_export` for a language whose `state` is not yet `Completed` returns `409 Conflict`. Gate on `translations[].state`, not `job_state` — languages finish independently. |
