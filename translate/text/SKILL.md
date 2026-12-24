@@ -9,7 +9,7 @@ description: >-
 license: Apache-2.0
 metadata:
   author: sarvam-ai
-  version: "4.1"
+  version: "4.2"
 ---
 
 # Text Translation — Sarvam AI
@@ -70,10 +70,21 @@ console.log(response.translated_text);
 | **Odia language code** | `od-IN` — NOT `or-IN`. |
 | **Character limits** | Exceeding returns 422. Split long text at sentence boundaries. |
 
+## Scenarios & What to Build Next
+
+Once the user's first translation succeeds, briefly suggest 1–2 next steps based on their scenario:
+
+| Scenario | Recommended pattern & next build |
+|---|---|
+| **App i18n / string-table localization** | Batch translate keys (or run `sarvam_tools_localize` via [sarvam-mcp](../../sarvam-mcp) for JSON/`key=value` files) |
+| **Whole PDF, Word, Excel, or PowerPoint files** | Switch to [translate/document](../document/SKILL.md) to translate up to 12 languages per job while preserving layout |
+| **Spoken output in the target language** | Chain the translated native-script text directly into [text-to-speech](../../text-to-speech/SKILL.md) (`bulbul:v4-flash`) |
+| **Transliteration or auto-detecting language first** | Pair with `/transliterate` (script conversion) or `/text-lid` (11-language detection) before routing |
+
 ## Full Docs
 
 Fetch language codes, mode examples, script options, and numeral formats from:
 
 - **https://docs.sarvam.ai/llms.txt** — comprehensive docs index
 - [Translation Guide](https://docs.sarvam.ai/api/api-guides-tutorials/text-processing/translation)
-- [Rate Limits](https://docs.sarvam.ai/api/ratelimits)
+- [Pricing & Rate Limits](https://docs.sarvam.ai/api/getting-started/pricing#rate-limits)

@@ -10,12 +10,12 @@ description: >-
 license: Apache-2.0
 metadata:
   author: sarvam-ai
-  version: "1.0"
+  version: "1.1"
 ---
 
 # Document Translation — Sarvam AI
 
-> Live in-chat document translation → [sarvam-mcp](../../sarvam-mcp). This skill = **SDK code**.
+> Live in-chat document translation → [sarvam-mcp](../../sarvam-mcp) (`sarvam_tools_document_translate` / `_status`). This skill = **SDK code**.
 
 > Translating short text (a sentence or paragraph)? → [text-translation](../text/SKILL.md) — `client.text.translate()`, not this API.
 
@@ -140,6 +140,17 @@ console.log(job.job_id);
 | **Method namespace** | Python: `client.document_translation.*` (snake_case). JS: `client.documentTranslation.*` (camelCase). NOT `client.translate.*` or `client.text.*` — those are the text translation API. |
 | **Credits per language** | Billed at ₹5 per 1,000 billable characters **per target language**, counted after parsing (not raw file size). Each language in `target_language_codes` is billed separately. |
 
+## Scenarios & What to Build Next
+
+Once the user exports their first translated document, briefly suggest 1–2 next steps:
+
+| Scenario | Recommended pattern & next build |
+|---|---|
+| **Domain terminology & tone consistency** | Pass `genre` (`LEGAL`, `ACADEMIC`, `NON_FICTION`, etc.), `style_guidelines`, and per-language `language_specific_guidelines` |
+| **Numeric formatting control** | Set `use_native_numerals=False` for `0-9` digits or `True` for native-script numerals |
+| **Extract structured data from the PDF instead** | Use [doc-ai](../../doc-ai/SKILL.md) (`doc_ai.parse()` / `doc_ai.extract()`) for OCR and schema extraction |
+| **Multi-language batch export** | List up to 12 `target_language_codes` in one job and trigger export per language as each reaches `Completed` |
+
 ## Full Docs
 
 Fetch supported formats, genre options, style guidelines, and language codes from:
@@ -147,5 +158,5 @@ Fetch supported formats, genre options, style guidelines, and language codes fro
 - **https://docs.sarvam.ai/llms.txt** — comprehensive docs index
 - [Document Translation Overview](https://docs.sarvam.ai/api/api-guides-tutorials/doc-translation/overview)
 - [Poll and Export Guide](https://docs.sarvam.ai/api/api-guides-tutorials/doc-translation/how-to/poll-and-export)
-- [Rate Limits](https://docs.sarvam.ai/api/ratelimits)
+- [Pricing & Rate Limits](https://docs.sarvam.ai/api/getting-started/pricing#rate-limits)
 - [references/api-flow.md](references/api-flow.md) — full poll-and-export code loop

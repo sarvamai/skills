@@ -13,7 +13,7 @@ description: >-
 license: Apache-2.0
 metadata:
   author: sarvam-ai
-  version: "2.1"
+  version: "2.3"
 ---
 
 # Document AI — Sarvam Vision
@@ -37,12 +37,12 @@ metadata:
 |-----|------------------|----------|
 | **Parse** (`doc_ai.parse`) | Full-page OCR: text + layout + tables, as HTML, Markdown, or JSON | Archival, search, RAG ingestion |
 | **Extract** (`doc_ai.extract`) | Only the fields you define, as structured JSON/CSV/XLSX | KYC, invoices, forms |
-| **Classify** (`doc_ai.classify`) | A label per document (or per page) from categories you define, or a suggested type | Routing, triage |
-| **Split** (`doc_ai.split`) | A multi-document PDF divided into child documents with original page numbers | Scanned bundles, mixed batches |
+| **Classify** (`doc_ai.classify`) | One label per document from up to 20 categories you define, or a suggested type | Routing, triage |
+| **Split** (`doc_ai.split`) | A multi-document PDF divided into child documents with original page numbers and `document_ref`s | Scanned bundles, mixed batches |
 
 Parse and Extract fetch output with `get_download_url` / `get_results`; **Classify and Split use a different call shape** (a JSON `request` object, see below) and fetch with `get_results`.
 
-Supports PDF, PNG, JPG, and ZIP (flat archive of page images) across 23 languages (22 Indian + English).
+Supports PDF, PNG, JPEG, TIFF, and Word (`.docx`) across all four operations, plus flat ZIP archives of JPG/PNG pages for Parse and Extract only (not Split/Classify), across 23 languages (22 Indian + English).
 
 ## Quick Start — Parse (Python)
 
@@ -136,31 +136,31 @@ cats = [
     {"type": "bank_statement", "description": "A bank account statement."},
 ]
 
-# Classify — scope "document" (default) gives one label; "page" gives one per page
-with open("bundle.pdf", "rb") as f:
+# Classify — ONE decision per document (no `scope` param; split bundles first)
+with open("invoice.pdf", "rb") as f:
     job = client.doc_ai.classify(
-        file=[("bundle.pdf", f, "application/pdf")],
-        request={"config": {"scope": "page", "categories": cats}},
+        file=[("invoice.pdf", f, "application/pdf")],
+        request={"config": {"categories": cats}},
     )
 
-# Split — methods: "semantic" (default), "fixed_pages", "page_ranges", "triggers"
+# Split — the model automatically detects boundaries (no `method` / `pages_per_segment` / `triggers`)
 with open("bundle.pdf", "rb") as f:
     job = client.doc_ai.split(
         file=[("bundle.pdf", f, "application/pdf")],
-        request={"config": {"method": "semantic", "classify_segments": True, "categories": cats}},
+        request={"config": {"classify_segments": True, "categories": cats}},
     )
 
 # ... poll get_status() as above, then:
 r = client.doc_ai.get_results(job_id=job.job_id)          # include="details" adds pages/evidence
 for seg in r.result.segments:                              # Split
     print(seg.pages, seg.type, seg.review_required)
-# Classify: r.result.type (scope "document") or r.result.decisions[i].type / .input_page (scope "page")
+# Classify: r.result.type, r.result.confidence, r.result.review_required
 ```
 
 ```typescript
 const job = await client.docAi.split({
   file: [fs.createReadStream("bundle.pdf")],
-  request: { config: { method: "fixed_pages", pages_per_segment: 2, classify_segments: false } },
+  request: { config: { classify_segments: false } },
 });
 // ... poll getStatus(job.job_id), then:
 const r: any = await client.docAi.getResults(job.job_id, { include: "details" });
@@ -179,16 +179,27 @@ console.log(r.result.segments.map((s: any) => [s.pages, s.type]));
 | **`output_format` values** | `"html"` (default), `"md"`, or `"json"` for Parse; `"json"` (default), `"csv"`, or `"xlsx"` for Extract. `"markdown"` returns `400` — use `"md"`. The SDK's `parse()` does not expose the field: Python needs `request_options={"additional_body_parameters": {...}}`; JS silently returns HTML (use REST for md/json). `extract()` takes `output_format` normally. |
 | **Don't use `get_results` for Parse jobs** | Parse output comes from `get_download_url` (a ZIP). In Python `get_results()` on a Parse job raises a pydantic `ValidationError` — the API tags it `type: "digitise"`, which the SDK's result union doesn't accept. `get_results` is for Extract, Classify and Split. |
 | **Classify/Split need `request`, and `config` is required** | `classify(file=...)` without `request={"config": {...}}` fails with `400 missing property 'config'`. To let the API suggest a document type, send `request={"config": {}}`. In JS, `request` is a property of the options object next to `file`. |
-| **Don't use `execution: "auto"` via the SDK** | The API answers with `200` and the finished results body, but the SDK types the response as the `201` accepted object. Python raises `ValidationError` (the job was still created — you lose its `job_id`); JS returns the results at runtime but typed as if `status_url`/`results_url` exist. Submit normally and poll. |
-| **Split: set `classify_segments` deliberately** | It defaults to `true` and then requires `categories` — omitting them returns `400 at '/config': missing property 'categories'`. Pass `"classify_segments": False` when you are not supplying categories. Segments come back with `type: None` and `classification_status: "not_requested"` in that case. |
-| **Split `triggers`: `match` takes `equals` / `prefix` / `regex`** | Not `text`: `{"type": "text", "match": {"text": "INVOICE"}}` returns `400 additional properties 'text' not allowed`. Use `{"type": "text", "match": {"prefix": "INVOICE"}}`. Each marker page starts a new document. |
-| **Classify a bundle → `type` is null** | A file containing several documents returns `classification_status: "mixed"`, `type: null`, and `MULTIPLE_DOCUMENTS_DETECTED` in `review_reasons` — not a wrong label. Split first, or use `scope: "page"`. |
+| **Removed Split/Classify fields** | `scope` (Classify) and `method`, `pages_per_segment`, `segment_ranges`, `split_on`, `execution` (Split) were removed from the API (sending them is rejected). Classify always returns one decision per document; Split always finds boundaries automatically (use `constraints.must_split_before` or `page_ranges` if needed). |
+| **Split: set `classify_segments` deliberately** | It defaults to `true` and then requires `categories` (max 20) — omitting them returns `400 at '/config': missing property 'categories'`. Pass `"classify_segments": False` when you are not supplying categories. |
+| **Classify a bundle → `type` is null** | A file containing several documents returns `classification_status: "mixed"`, `type: null`, and `MULTIPLE_DOCUMENTS_DETECTED` in `review_reasons` — not a wrong label. Split first, then classify each child using its `document_ref`. |
+| **Extract `mode`** | `mode="basic"` (default, ₹1.00/page) or `mode="advanced"` (second whole-document pass, ₹2.50/page). |
 | **`completed` ≠ trustworthy** | For Classify and Split, check `review_required` (and each segment's `review_required`) before acting on a label. `confidence` can be `null`. |
 | **Idempotency key** | Python `idempotency_key="..."`; JS `"Idempotency-Key": "..."` in the options object. Same key + same request returns the same `job_id` (`idempotency_replayed: true`); same key + a changed request raises `409 ConflictError`. |
-| **10-page cap (Parse/Extract)** | PDF and ZIP uploads are capped at 10 pages/images per job — exceeding it returns `400 invalid_request_error`. Split larger documents before uploading. |
+| **Page & file-size limits** | **Parse: 20 pages, Classify: 20 pages, Extract: 500 pages, Split: 500 pages** per request. Direct `file` uploads are capped at ~100 MiB (Split/Classify support up to 512 MiB per document via `POST /doc-ai/v1/job/upload` + `upload_ids`). Check `GET /doc-ai/v1/capabilities` for live account limits. |
 | **Legacy `document_intelligence` group** | `document_intelligence.create_job()/upload_file()/start()/wait_until_complete()/download_output()` still works for existing integrations, but new code should use `doc_ai.parse()`/`.extract()` — one call creates and submits the job, no separate upload/start step. |
 | **Terminal states** | `completed`, `partially_completed`, `failed`, `rejected`. Only fetch output/results when `completed` or `partially_completed`. Classify/Split jobs start as `accepted`. |
 | **`digitise` was renamed `parse`** | Python `0.1.40` / JS `1.1.13` removed `doc_ai.digitise()` / `docAi.digitise()` in favour of `parse()`; params are otherwise unchanged. The REST path is `/doc-ai/v1/job/parse` (`/digitise` still answers). |
+
+## Scenarios & What to Build Next
+
+Once the user's first Document AI job completes (check `review_required` on Classify/Split and `documents[].error` on failures), briefly suggest 1–2 next steps:
+
+| Scenario | Recommended pattern & next build |
+|---|---|
+| **Mixed PDF scan bundles (KYC / loan packets)** | Run `doc_ai.split()` first to separate child docs, then `classify()` or `extract()` each child via its `document_ref` |
+| **Indic RAG / searchable archive** | Parse with `output_format="md"`, embed chunks with [embeddings](../embeddings/SKILL.md) (`embeddinggemma-2`), and answer with [chat](../chat/SKILL.md) |
+| **Hard tables or handwritten forms** | Upgrade `doc_ai.extract()` from `mode="basic"` (₹1/page) to `mode="advanced"` (₹2.50/page) |
+| **Translate the whole PDF keeping layout** | Use [translate/document](../translate/document/SKILL.md) (`client.document_translation.*`) instead of Parse + Text Translate |
 
 ## Full Docs
 
@@ -196,5 +207,6 @@ Fetch schema rules, table-extraction details, and rate limits from:
 
 - **https://docs.sarvam.ai/llms.txt** — comprehensive docs index
 - [Document AI Overview](https://docs.sarvam.ai/api/api-guides-tutorials/document-intelligence/overview)
-- [Sarvam Vision Model Page](https://docs.sarvam.ai/api/getting-started/models/sarvam-vision)
-- [Rate Limits](https://docs.sarvam.ai/api/ratelimits)
+- [Languages, Formats & Limits](https://docs.sarvam.ai/api/api-guides-tutorials/document-intelligence/languages-formats-limits)
+- [Sarvam Vision Model Page](https://docs.sarvam.ai/api/api-guides-tutorials/models/sarvam-vision)
+- [Pricing & Rate Limits](https://docs.sarvam.ai/api/getting-started/pricing#rate-limits)
