@@ -83,7 +83,7 @@ Safe for drafting integrations (no user-content generation credits, except live-
 | `snippet` | `stt`/`tts`/`translate`/`llm`/`chat_v2`/`responses`/`decisions`/`embeddings` × `python`/`python-sdk`/`javascript`/`typescript`/`curl` |
 | `integration` | LiveKit, Pipecat, Vapi, Twilio, Exotel, LangChain, Vercel AI SDK, n8n, OpenAI SDK; ElevenLabs/Cartesia/Deepgram/Gemini migrations; SageMaker self-hosting |
 | `languages` | Coverage for `stt`/`tts`/`translate`/`transliterate`/`lid`/`llm`/`vision` |
-| `speakers` | Pass `model=bulbul:v4-flash` for the 222 persona IDs, or `bulbul:v3` for 37 names. The 2 Assamese personas the API lists are not included. |
+| `speakers` | Pass `model=bulbul:v4-flash` for the 261 persona IDs, or `bulbul:v3` for 37 names. The 2 Assamese personas the API lists are not included. |
 | `validate_request` | Draft body lint before ship |
 | `pricing` | INR prices per plan (payg/pro/growth/business) and per 1M tokens |
 | `rate_limits` | Published per-plan rate limits per API |

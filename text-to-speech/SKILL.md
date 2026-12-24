@@ -22,7 +22,7 @@ metadata:
 
 ## Model
 
-`bulbul:v4-flash` — latest, use this for new integrations. Same REST / HTTP stream / WebSocket contract as v3. **200+ persona voices (222 IDs).**
+`bulbul:v4-flash` — latest, use this for new integrations. Same REST / HTTP stream / WebSocket contract as v3. **200+ persona voices (261 IDs).**
 
 `bulbul:v3` — what the API uses when `model` is omitted. 37 short names (`shubh`, `priya`).
 
@@ -30,9 +30,9 @@ metadata:
 
 IDs are lowercase `voice_language_style`: `aparna_hi_customer`, `simran_en_customer`, `shubh_enhi_ads`. Omit `speaker` and the default is `shubh_enhi_ads`. v2/v3 short names (`shubh`, `priya`, `ishita`, `anushka`) return 400.
 
-The middle token is a language tag (`hi`, `en`, `bn`, `gu`, `kn`, `mr`, `pa`, `ta`, `te`) or `enhi` for English–Hindi code-mix. Use an `_enhi_` persona when one utterance is genuinely mixed; a few English loanwords in Hindi script do not need it.
+The middle token is a language tag (`hi`, `en`, `bn`, `gu`, `kn`, `ml`, `mr`, `or`, `pa`, `ta`, `te`) or `enhi` for English–Hindi code-mix. Every one of the 11 languages has dedicated v4-flash personas since 2026-12-23 (Odia, Malayalam, Telugu, Kannada and Tamil personas were added then). Use an `_enhi_` persona when one utterance is genuinely mixed; a few English loanwords in Hindi script do not need it.
 
-`language_code` still takes all 11 TTS BCP-47 values (`hi-IN`, `en-IN`, … including `ml-IN` and `od-IN`). There are no dedicated `ml` or `od` persona IDs, but any v4-flash persona speaks `ml-IN` or `od-IN` when `language_code` is set (or use `bulbul:v3` with a v3 short name).
+`language_code` takes all 11 TTS BCP-47 values (`hi-IN`, `en-IN`, … including `ml-IN` and `od-IN`). As of 2026-12-23 `bulbul:v4-flash` has dedicated personas for all 11, including `_ml_` and `_or_` IDs (e.g. `anagha_ml_companion`, `barsha_or_stories`). The language tag is not a restriction: any persona speaks any supported `language_code`.
 
 | Use case | Hindi | English |
 |----------|-------|---------|
@@ -154,7 +154,7 @@ asyncio.run(tts_stream())
 | **`language_code` is version-gated** | Python `>=0.1.29` and JS `>=1.1.8` (both 2026-08-03) take `language_code`; earlier versions take `target_language_code`. Hard rename — no alias, no deprecation shim, and the JSON body key changed too, so the wrong name raises `TypeError` before any request goes out. Check with `pip show sarvamai` / `npm ls sarvamai` if you hit that. |
 | **WebSocket was not renamed** | Python `ws.configure()` still takes `target_language_code` (mapped to `language_code` on the wire). Docs that pass `language_code=` into `ws.configure()` raise `TypeError`. JS `configureConnection()` takes `language_code`. |
 | **JS method name** | `client.textToSpeech.convert({...})` and `.convertStream({...})` — camelCase. Stream returns `BinaryResponse` with `.stream()`, `.bytes()`, `.blob()`. |
-| **`pitch` / `loudness` ranges** | `pitch` −0.5–0.5 (default 0), `loudness` 0.1–2.5 (default 1), `pace` 0.5–2.0. Out-of-range values return 400. Bulbul v3 used to reject `pitch` / `loudness`; as of 2026-10-06 it accepts them too (live-verified). v2-only ranges in the model-page limits table do not apply. |
+| **`pitch` / `loudness` ranges** | `pitch` −0.5–0.5 (default 0), `loudness` 0.1–2.5 (default 1), `pace` 0.5–2.0. Out-of-range values return 400. Bulbul v3 used to reject `pitch` / `loudness`; as of 2026-10-06 it accepts them too (live-verified). v2-only ranges in the model-page limits table do not apply. `pace` is relative to the voice's built-in speed (`final = built-in × pace`, capped at 2.0); a few v4-flash voices are naturally faster (1.1–1.2), e.g. `spoorthi_kn_customer` at 1.2. |
 | **Streaming codec default** | HTTP stream and WebSocket do not default to WAV. Set `output_audio_codec` (`wav` or `mp3`; also `flac` / `aac` on HTTP stream). `opus` can appear in the schema and currently errors on `/text-to-speech`. |
 | **Sample rate** | `speech_sample_rate` 8000, 16000, 24000 and 48000 verified on v4-flash REST (the returned WAV matches the requested rate). |
 | **Sample rate >24kHz** | 32kHz, 44.1kHz, 48kHz only via REST, not streaming. Omitted → 22050 Hz. |
@@ -162,7 +162,7 @@ asyncio.run(tts_stream())
 | **Speaker must match model** | The mismatch fails both ways: a v3 short name on `bulbul:v4-flash` and a v4 persona on `bulbul:v3` both return 400. Pair `model` and `speaker` explicitly. |
 | **No SSML** | SSML markup is NOT supported. Use `pace` (and on v4, `pitch` / `loudness`) plus sentence-boundary chunking. |
 | **Use native script** | Romanized Indic input ("Aapka order confirm ho gaya hai") degrades quality. Write Indic words in native script; keep English loanwords in Latin (`"आपका order confirm हो गया है"`). With `enable_preprocessing=true`, do not hand-expand numbers, dates, or currency. |
-| **`ml-IN` / `od-IN` have no dedicated v4 personas** | Both codes are accepted on `bulbul:v4-flash`: any persona speaks them when `language_code` is set, or use `bulbul:v3` with a v3 short name. |
+| **`ml-IN` / `od-IN` personas** | Since 2026-12-23 `bulbul:v4-flash` has dedicated `_ml_` and `_or_` personas (39 new IDs across Odia, Malayalam, Telugu, Kannada, Tamil). The language tag is not a restriction: any persona speaks any supported `language_code`. |
 | **Pronunciation dictionary** | Pass `dict_id` on v4-flash the same way as v3 (10 dicts/user, 100 words/dict). Create via Python `client.pronunciation_dictionary.create(file=f)`. JS SDK upload is broken (missing multipart `Content-Type`) — use raw `fetch` + `FormData` with an explicit `Blob` type. The pronunciation-page limits row that says “v3 only” is stale; the examples on that page send `dict_id` with `bulbul:v4-flash`. |
 
 ## Scenarios & What to Build Next
