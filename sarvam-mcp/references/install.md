@@ -7,7 +7,7 @@ Server is local **stdio** — the client spawns it. Full canonical docs: [sarvam
 ## Setup checklist
 
 ```
-- [ ] API key from https://dashboard.sarvam.ai/key-management (`sk_...`)
+- [ ] API key from https://indus.sarvam.ai/key-management (`sk_...`)
 - [ ] Runner: uvx (preferred) or pip install sarvam-mcp (Python 3.11+)
 - [ ] Auth in client env OR ~/.sarvam/credentials
 - [ ] Client config added / reloaded
@@ -25,7 +25,7 @@ api_key = sk_...
 
 **B. Client env:** `"env": { "SARVAM_API_KEY": "sk_..." }` — wins if both set.
 
-> Keep the API key out of project-local files such as `.cursor/mcp.json` and `.vscode/mcp.json`, which may be tracked in Git. Use `~/.sarvam/credentials` (option A) or a user-global client config for the key. Adding a tracked file to `.gitignore` does not protect its contents.
+> Keep the API key out of project files such as `.cursor/mcp.json` and `.vscode/mcp.json`. Store it in `~/.sarvam/credentials` (option A) or a user-level client configuration. Git continues to track files already committed even after you add them to `.gitignore`.
 
 ### Runner
 

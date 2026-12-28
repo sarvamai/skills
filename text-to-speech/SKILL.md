@@ -9,7 +9,7 @@ description: >-
 license: Apache-2.0
 metadata:
   author: sarvam-ai
-  version: "4.1"
+  version: "4.3"
 ---
 
 # Text-to-Speech — Bulbul
@@ -24,7 +24,7 @@ metadata:
 
 `bulbul:v4-flash` — latest, use this for new integrations. Same REST / HTTP stream / WebSocket contract as v3. **200+ persona voices (222 IDs).**
 
-`bulbul:v3` — what the API uses when `model` is omitted. Short names (`shubh`, `priya`). Still the right model for Malayalam and Odia, which have no v4 personas yet.
+`bulbul:v3` — what the API uses when `model` is omitted. 37 short names (`shubh`, `priya`).
 
 ## Speakers (v4 Flash)
 
@@ -32,7 +32,7 @@ IDs are lowercase `voice_language_style`: `aparna_hi_customer`, `simran_en_custo
 
 The middle token is a language tag (`hi`, `en`, `bn`, `gu`, `kn`, `mr`, `pa`, `ta`, `te`) or `enhi` for English–Hindi code-mix. Use an `_enhi_` persona when one utterance is genuinely mixed; a few English loanwords in Hindi script do not need it.
 
-`language_code` still takes the usual BCP-47 values (`hi-IN`, `en-IN`, … including `ml-IN` and `od-IN`). There are no `ml` or `od` persona IDs — for those languages set `model="bulbul:v3"` and a v3 short name.
+`language_code` still takes all 11 TTS BCP-47 values (`hi-IN`, `en-IN`, … including `ml-IN` and `od-IN`). There are no dedicated `ml` or `od` persona IDs, but any v4-flash persona speaks `ml-IN` or `od-IN` when `language_code` is set (or use `bulbul:v3` with a v3 short name).
 
 | Use case | Hindi | English |
 |----------|-------|---------|
@@ -162,18 +162,29 @@ asyncio.run(tts_stream())
 | **Speaker must match model** | The mismatch fails both ways: a v3 short name on `bulbul:v4-flash` and a v4 persona on `bulbul:v3` both return 400. Pair `model` and `speaker` explicitly. |
 | **No SSML** | SSML markup is NOT supported. Use `pace` (and on v4, `pitch` / `loudness`) plus sentence-boundary chunking. |
 | **Use native script** | Romanized Indic input ("Aapka order confirm ho gaya hai") degrades quality. Write Indic words in native script; keep English loanwords in Latin (`"आपका order confirm हो गया है"`). With `enable_preprocessing=true`, do not hand-expand numbers, dates, or currency. |
-| **`ml-IN` / `od-IN` have no v4 personas** | Codes are accepted. The catalog has no Malayalam or Odia IDs. Use `bulbul:v3` for those languages. |
+| **`ml-IN` / `od-IN` have no dedicated v4 personas** | Both codes are accepted on `bulbul:v4-flash`: any persona speaks them when `language_code` is set, or use `bulbul:v3` with a v3 short name. |
 | **Pronunciation dictionary** | Pass `dict_id` on v4-flash the same way as v3 (10 dicts/user, 100 words/dict). Create via Python `client.pronunciation_dictionary.create(file=f)`. JS SDK upload is broken (missing multipart `Content-Type`) — use raw `fetch` + `FormData` with an explicit `Blob` type. The pronunciation-page limits row that says “v3 only” is stale; the examples on that page send `dict_id` with `bulbul:v4-flash`. |
+
+## Scenarios & What to Build Next
+
+Once the user plays their first generated audio file, briefly suggest 1–2 next steps based on their scenario:
+
+| Scenario | Recommended pattern & next build |
+|---|---|
+| **Fix brand / acronym pronunciation** | Create a Pronunciation Dictionary (`client.pronunciation_dictionary.create`) and pass `dict_id` on every TTS call |
+| **Low-latency playback / LLM streaming** | Switch from `convert` to HTTP streaming (`convert_stream`, 3,500 chars) or WebSocket (`text_to_speech_streaming`) |
+| **Custom brand or creator voice** | Clone a 10–15 s reference voice with [voice-cloning](../voice-cloning/SKILL.md) (`POST /voices/create` → `/voices/clone`) |
+| **Interactive phone / voice agent** | Pair `bulbul:v4-flash` with `saaras:v4` + `sarvam-105b-conversations` in [voice-agents](../voice-agents/SKILL.md) |
 
 ## Full Docs
 
 Fetch the voice catalog, ranked picks, streaming protocol, and codec options from:
 
 - **https://docs.sarvam.ai/llms.txt** — comprehensive docs index
-- [Bulbul models](https://docs.sarvam.ai/api/getting-started/models/bulbul)
+- [Bulbul models](https://docs.sarvam.ai/api/api-guides-tutorials/models/bulbul)
 - [Voices (v4 catalog + v3 previews)](https://docs.sarvam.ai/api/api-guides-tutorials/text-to-speech/voices)
 - [Bulbul v4 Flash best practices](https://docs.sarvam.ai/api/api-guides-tutorials/text-to-speech/best-practice-guide-for-bulbul-v-4-flash)
 - [TTS Overview](https://docs.sarvam.ai/api/api-guides-tutorials/text-to-speech/overview)
 - [HTTP Stream](https://docs.sarvam.ai/api/api-guides-tutorials/text-to-speech/streaming-api/http-stream)
 - [Pronunciation Dictionary](https://docs.sarvam.ai/api/api-guides-tutorials/text-to-speech/pronunciation-dictionary)
-- [Rate Limits](https://docs.sarvam.ai/api/ratelimits)
+- [Pricing & Rate Limits](https://docs.sarvam.ai/api/getting-started/pricing#rate-limits)

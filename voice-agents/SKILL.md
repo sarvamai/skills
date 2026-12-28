@@ -8,12 +8,12 @@ description: >-
 license: Apache-2.0
 metadata:
   author: sarvam-ai
-  version: "3.4"
+  version: "3.6"
 ---
 
 # Voice Agents — Sarvam AI
 
-> One-shot in-chat voice/dub → [sarvam-mcp](../sarvam-mcp) (`sarvam_tools_voice` / `_dub`). This skill = **LiveKit/Pipecat agent code**.
+> One-shot in-chat voice/dub → [sarvam-mcp](../sarvam-mcp) (`sarvam_tools_voice` / `_dub`). Managed no-code Sarvam Voice Agents (deployments, phone numbers, campaigns, analytics) have a separate hosted MCP at `https://mcp.sarvam.ai/voice-agents`. This skill = **LiveKit/Pipecat agent code**.
 
 > [!IMPORTANT]
 > Auth: `api-subscription-key` header — NOT `Authorization: Bearer`. Env var: `SARVAM_API_KEY`
@@ -35,11 +35,11 @@ class VoiceAgent(Agent):
             instructions="You are a helpful voice assistant. Be friendly, concise, and conversational.",
             stt=sarvam.STT(
                 language="unknown",   # auto-detect; or "hi-IN", "ta-IN", etc.
-                model="saaras:v3",
+                model="saaras:v4",
                 mode="transcribe",
                 flush_signal=True     # emits speech start/end events for turn-taking
             ),
-            llm=sarvam.LLM(model="sarvam-105b"),
+            llm=sarvam.LLM(model="sarvam-105b-conversations"),
             tts=sarvam.TTS(
                 target_language_code="en-IN",
                 model="bulbul:v4-flash",
@@ -82,7 +82,7 @@ from pipecat.services.sarvam.llm import SarvamLLMService
 stt = SarvamSTTService(
     api_key=os.getenv("SARVAM_API_KEY"),
     language="unknown",   # auto-detect; or "hi-IN", "ta-IN", etc.
-    model="saaras:v3",
+    model="saaras:v4",
     mode="transcribe"     # or "translate" for speech-to-English
 )
 tts = SarvamTTSService(
@@ -143,6 +143,17 @@ const client = new SarvamAIClient({ apiSubscriptionKey: "YOUR_SARVAM_API_KEY" })
 | **HTTP Stream for TTS** | `convert_stream` returns binary audio directly (no base64), better for pipelines. |
 | **Telephony** | For phone agents (e.g. Exotel), set `audio_in_sample_rate=8000` and `audio_out_sample_rate=8000` to match telephony audio. |
 
+## Scenarios & What to Build Next
+
+Once the user's local console/dev agent completes its first turn, briefly suggest 1–2 next steps:
+
+| Scenario | Recommended pattern & next build |
+|---|---|
+| **Phone / IVR deployment (Exotel, Twilio, Vobiz)** | Set 8,000 Hz audio sample rates and check Sarvam's telephony integration guides (or `sarvam_code_integration('exotel')`) |
+| **Faster turn latency** | Use `sarvam-105b-conversations` (or `sarvam-105b` with `reasoning_effort="none"`) + `bulbul:v4-flash` + `stream_type="fast"` |
+| **Intent routing / call-end detection** | Add a fast [prism](../prism/SKILL.md) `noul`/`choice` classifier alongside the agent loop |
+| **No-code campaigns, phone numbers & analytics** | Consider Sarvam's managed Voice Agents platform (`https://docs.sarvam.ai/voice-agents/overview`) + its hosted MCP (`https://mcp.sarvam.ai/voice-agents`) |
+
 ## Full Docs
 
 Fetch framework integration guides, environment setup, and advanced patterns from:
@@ -151,4 +162,4 @@ Fetch framework integration guides, environment setup, and advanced patterns fro
 - [LiveKit Guide](https://docs.sarvam.ai/api/integration/build-voice-agent-with-live-kit)
 - [Pipecat Guide](https://docs.sarvam.ai/api/integration/build-voice-agent-with-pipecat)
 - [Bulbul v4 Flash voices](https://docs.sarvam.ai/api/api-guides-tutorials/text-to-speech/voices)
-- [Rate Limits](https://docs.sarvam.ai/api/ratelimits)
+- [Pricing & Rate Limits](https://docs.sarvam.ai/api/getting-started/pricing#rate-limits)
