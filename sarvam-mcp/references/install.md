@@ -25,6 +25,8 @@ api_key = sk_...
 
 **B. Client env:** `"env": { "SARVAM_API_KEY": "sk_..." }` — wins if both set.
 
+> Keep the API key out of project files such as `.cursor/mcp.json` and `.vscode/mcp.json`. Store it in `~/.sarvam/credentials` (option A) or a user-level client configuration. Git continues to track files already committed even after you add them to `.gitignore`.
+
 ### Runner
 
 | Method | `command` / args | Need |
