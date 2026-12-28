@@ -9,7 +9,7 @@ description: >-
 license: Apache-2.0
 metadata:
   author: sarvam-ai
-  version: "3.7"
+  version: "3.8"
 ---
 
 # Chat Completions — Sarvam AI
@@ -61,8 +61,12 @@ for chunk in client.chat.completions(
     messages=[{"role": "user", "content": "Write a poem about India"}],
     stream=True
 ):
-    if chunk.choices and chunk.choices[0].delta.content:
-        print(chunk.choices[0].delta.content, end="", flush=True)
+    if not chunk.choices:
+        continue
+    # A reasoning-only chunk can arrive before the first answer token.
+    content = chunk.choices[0].delta.content
+    if content:
+        print(content, end="", flush=True)
 ```
 
 ## Quick Start (JavaScript/TypeScript)
@@ -70,7 +74,7 @@ for chunk in client.chat.completions(
 ```typescript
 import { SarvamAIClient } from "sarvamai";
 
-const client = new SarvamAIClient({ apiSubscriptionKey: "YOUR_SARVAM_API_KEY" });
+const client = new SarvamAIClient({ apiSubscriptionKey: process.env.SARVAM_API_KEY });
 
 const response = await client.chat.completions({
     model: "sarvam-105b-conversations",
@@ -79,11 +83,27 @@ const response = await client.chat.completions({
 console.log(response.choices[0].message.content);
 ```
 
+### Streaming (JavaScript/TypeScript)
+
+```typescript
+const stream = await client.chat.completions({
+    model: "sarvam-105b-conversations",
+    messages: [{ role: "user", content: "Write a poem about India" }],
+    stream: true
+});
+
+for await (const chunk of stream) {
+    const content = chunk.choices[0]?.delta?.content;
+    if (content) process.stdout.write(content);
+}
+```
+
 ### OpenAI-Compatible (both languages)
 
 ```python
 from openai import OpenAI
-client = OpenAI(api_key="your-key", base_url="https://api.sarvam.ai/v1")
+import os
+client = OpenAI(api_key=os.environ["SARVAM_API_KEY"], base_url="https://api.sarvam.ai/v1")
 response = client.chat.completions.create(model="sarvam-105b-conversations", messages=[...])
 ```
 
@@ -91,9 +111,11 @@ response = client.chat.completions.create(model="sarvam-105b-conversations", mes
 
 | Gotcha | Detail |
 |--------|--------|
+| **Authentication** | A missing or invalid key can return `403`. Check the [error code](https://docs.sarvam.ai/api/getting-started/errors-troubleshooting) and the `api-subscription-key` header before retrying. Handling only `401` misses this case. |
+| **Streaming** | A chunk may have no choices or contain only `delta.reasoning_content`. Display only `delta.content` as the answer. |
 | **SDK method** | Python: `client.chat.completions(...)`, JS: `client.chat.completions({...})` — no `.create()` in either. OpenAI SDK uses `.create()` as usual. |
-| **JS constructor** | `new SarvamAIClient({ apiSubscriptionKey: "..." })` — NOT `SarvamAI()`. Key is passed explicitly. |
-| **`content` can be `None`** | Models produce `reasoning_content` before `content`. If `max_tokens` is too low, reasoning consumes the budget, `finish_reason` is `"length"`, and `content` is `None`. Omit `max_tokens`, set 500+, or disable reasoning with `reasoning_effort=None`. Check `reasoning_content` as fallback. Verified live: this is real and a little flaky — the same short prompt at `max_tokens=500` returned `content=None` once and `content="OK"` on retry, with reasoning eating 251 of the 500 tokens that time. Don't treat 500 as a guarantee; check `reasoning_content`/`finish_reason` regardless. |
+| **JS constructor** | `new SarvamAIClient({ apiSubscriptionKey: process.env.SARVAM_API_KEY })` in Node.js. Keep the key on the server. |
+| **`content` can be `None`** | Models produce `reasoning_content` before `content`. If `max_tokens` is too low, reasoning consumes the budget, `finish_reason` is `"length"`, and `content` is `None`. Omit `max_tokens`, set 500+, or disable reasoning with `reasoning_effort=None`. Check `finish_reason` before retrying with a larger budget. Verified live: this is real and a little flaky — the same short prompt at `max_tokens=500` returned `content=None` once and `content="OK"` on retry, with reasoning eating 251 of the 500 tokens that time. Don't treat 500 as a guarantee; check `reasoning_content`/`finish_reason` regardless. |
 | **reasoning_effort** | Thinking is **on by default** at `"low"`. Values: `"low"\|"medium"\|"high"`, or `None` to disable reasoning entirely. NOT `thinking=True`. Reasoning tokens count toward completion tokens and billing. |
 | **`sarvam-30b` now hard-errors, not just "deprecated"** | Verified live: calling it returns `400 invalid_request_error` — `"Model 'sarvam-30b' has been deprecated. Please use one of the available models instead: sarvam-105b, sarvam-105b-conversations."` It's not a soft warning; existing code on `sarvam-30b` is already broken. Migrate to `sarvam-105b` or `sarvam-105b-conversations`. |
 | **`n > 1` rejected** | `n` must be `1` (or omitted) on both `/v1` and `/v2`; `n > 1` returns `400 invalid_request_error`. |
