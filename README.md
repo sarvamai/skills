@@ -6,7 +6,7 @@
 
 <p align="center">
   <a href="https://docs.sarvam.ai">Documentation</a> •
-  <a href="https://dashboard.sarvam.ai">Get API Key</a> •
+  <a href="https://indus.sarvam.ai/key-management">Get API Key</a> •
   <a href="https://agentskills.io/specification">Agent Skills Spec</a>
 </p>
 
@@ -26,12 +26,20 @@ The [vibe-coding](./vibe-coding) skill is **stack- and vendor-agnostic**—it is
 
 | Skill | Description |
 |-------|-------------|
-| [sarvam-mcp](./sarvam-mcp) | **MCP (any harness)** — live `sarvam_tools_*` vs build-time `sarvam_code_*`, composites, auth, install. Use for in-chat Sarvam actions. |
-| [chat](./chat) | **SDK** — Sarvam-105B/30B completions, streaming, reasoning, `content=None` gotcha. |
-| [speech-to-text](./speech-to-text) | **SDK** — Saaras v3 REST, Batch + diarization, WebSocket streaming. |
-| [text-to-speech](./text-to-speech) | **SDK** — Bulbul v3 REST/stream/WebSocket, pronunciation dicts, v3 param traps. |
-| [translate](./translate) | **SDK** — Mayura / Sarvam-Translate signatures and silent failures. |
-| [voice-agents](./voice-agents) | **SDK** — LiveKit / Pipecat real-time voice agents. |
+| [sarvam-mcp](./sarvam-mcp) | **MCP (any harness)** — live `sarvam_tools_*` (STT, Dictate, TTS, Voice Cloning, Translate, Chat V1/V2, Responses, Embeddings, Prism/Clef, Document AI, Document Translation, Dubbing, composites) vs build-time `sarvam_code_*`, auth, install. Use for in-chat Sarvam actions. |
+| [chat](./chat) | **SDK** — Sarvam-105B + Token Factory open-weight models (`/v2`), streaming, reasoning, `content=None` gotcha. |
+| [responses](./responses) | **SDK** — Stateless Responses API (`POST /v2/responses`): flat tool schemas, per-model reasoning effort, logprobs with `include`. |
+| [embeddings](./embeddings) | **SDK** — EmbeddingGemma 2 (`POST /v2/embeddings`, serverless): 768-dim unit-length vectors, task prefixes, Matryoshka truncation. |
+| [prism](./prism) | **SDK** — Decisions API (`sarvam-prism` and multimodal `clef`, both serverless): `client.decisions.create()` answers typed yes/no, choice and score questions with a calibrated probability per option. |
+| [speech-to-text](./speech-to-text) | **SDK** — Saaras v4 REST, Batch + diarization, word timestamps, keyterms, WebSocket & Realtime streaming. |
+| [dictate](./dictate) | **SDK** — Dictate API (`/v2/dictate`, jobs, live WebSocket): cleaned speech-to-text, custom vocabulary, style rules, structured output. |
+| [text-to-speech](./text-to-speech) | **SDK** — Bulbul v4 Flash persona voices, REST/stream/WebSocket, pronunciation dicts, v3/v4 param traps. |
+| [voice-cloning](./voice-cloning) | **SDK** — Instant Voice Cloning (Beta): create/manage saved voices, REST/HTTP stream/WebSocket cloning, watermark detection. |
+| [translate/text](./translate/text) | **SDK** — Mayura / Sarvam-Translate text translation signatures and silent failures. |
+| [translate/document](./translate/document) | **SDK** — Document Translation API: async create → upload → start → poll → export pipeline for PDF, Word, Excel, PowerPoint, HTML. |
+| [doc-ai](./doc-ai) | **SDK** — Sarvam Vision Document AI: `doc_ai.parse()`/`.extract()`/`.classify()`/`.split()` — OCR, schema-based field extraction, document classification, and splitting multi-document PDFs. |
+| [dubbing](./dubbing) | **SDK** — Dubbing API: async create → upload → start → poll pipeline for video/audio localization with voice cloning. |
+| [voice-agents](./voice-agents) | **SDK** — LiveKit / Pipecat real-time voice agents with Bulbul v4 Flash personas. |
 | [vibe-coding](./vibe-coding) | **Vendor-neutral** agent habits (slice → verify → iterate). Pair with a domain skill for APIs. |
 
 ## Installation
@@ -43,6 +51,15 @@ npx skills add sarvamai/skills
 # Install a specific skill
 npx skills add sarvamai/skills --skill sarvam-mcp
 npx skills add sarvamai/skills --skill chat
+npx skills add sarvamai/skills --skill responses
+npx skills add sarvamai/skills --skill embeddings
+npx skills add sarvamai/skills --skill prism
+npx skills add sarvamai/skills --skill dictate
+npx skills add sarvamai/skills --skill voice-cloning
+npx skills add sarvamai/skills --skill translate/text
+npx skills add sarvamai/skills --skill translate/document
+npx skills add sarvamai/skills --skill doc-ai
+npx skills add sarvamai/skills --skill dubbing
 npx skills add sarvamai/skills --skill vibe-coding
 
 # Browse skills interactively
@@ -51,7 +68,7 @@ npx skills add sarvamai/skills --list
 
 ```bash
 # Setup (SDK skills)
-export SARVAM_API_KEY="your-api-key"  # get at dashboard.sarvam.ai
+export SARVAM_API_KEY="your-api-key"  # get at indus.sarvam.ai/key-management
 pip install sarvamai    # Python
 npm install sarvamai    # JavaScript/TypeScript
 
@@ -78,7 +95,7 @@ Full API docs, OpenAPI spec, cookbooks, voice catalog, streaming protocols...
 
 - **SDK call signatures** that differ from conventions (e.g., no `.create()` on chat)
 - **Parameters that silently fail** (e.g., `output_script` ignored on sarvam-translate)
-- **Parameters that error** (e.g., `pitch`/`loudness` returns 400 on Bulbul v3)
+- **Parameters that error** (e.g., v3 short names like `shubh` on `bulbul:v4-flash`; out-of-range `pitch`/`loudness`/`pace` returns 400)
 - **Non-trivial SDK patterns** (e.g., Batch API job chain, WebSocket async connect)
 
 For everything else — full parameter tables, voice catalogs, language codes, rate limits, cookbook examples — the skill points to [llms.txt](https://docs.sarvam.ai/llms.txt), which is always up to date.
@@ -87,7 +104,7 @@ For everything else — full parameter tables, voice catalogs, language codes, r
 
 - [API Documentation](https://docs.sarvam.ai)
 - [llms.txt](https://docs.sarvam.ai/llms.txt)
-- [Dashboard](https://dashboard.sarvam.ai)
+- [Dashboard](https://indus.sarvam.ai)
 - [Cookbook](https://github.com/sarvamai/sarvam-ai-cookbook)
 - [Discord](https://discord.com/invite/5rAsykttcs)
 - [GitHub](https://github.com/sarvamai)

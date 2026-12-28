@@ -7,7 +7,7 @@ Server is local **stdio** — the client spawns it. Full canonical docs: [sarvam
 ## Setup checklist
 
 ```
-- [ ] API key from https://dashboard.sarvam.ai/key-management (`sk_...`)
+- [ ] API key from https://indus.sarvam.ai/key-management (`sk_...`)
 - [ ] Runner: uvx (preferred) or pip install sarvam-mcp (Python 3.11+)
 - [ ] Auth in client env OR ~/.sarvam/credentials
 - [ ] Client config added / reloaded
